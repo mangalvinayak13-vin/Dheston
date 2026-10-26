@@ -1,6 +1,6 @@
 # DH1 -> DH2.0 attribution waterfall
 
-Sample: every 10th trading day of the test period (2022-01-01 onward), 118 days (2022-01-03 to 2026-09-30); all numbers below use the 118 days (same-day) and 118 days (next-day) on which every step has a value. The sample is fixed by that rule, identical for every step and model, and no design choice was tuned on it. Numbers are produced by `exp_attribution.py`; nothing here is hand-edited.
+Sample: every 10th trading day of the test period (2022-01-01 onward), 118 days (2022-01-03 to 2026-09-30); all numbers below use the 118 days (same-day) and 118 days (next-day) on which every step has a value. The sample is fixed by that rule, identical for every step and model, and no design choice was tuned on it. Numbers are produced by `scripts/exp_attribution.py`; nothing here is hand-edited.
 
 Error = implied-volatility RMSE in volatility points over all of a day's clean-surface quotes (the same scoring set for every step). Same-day: the day-t fit scored on day t. Next-day: the same parameters carried to day t+1 (its forwards and expiries given), scored on day t+1. Intervals are 95% bootstrap intervals over days; the p-values are paired two-sided Wilcoxon tests against the previous step.
 
@@ -85,4 +85,4 @@ On the sampled days DH1's data has on average 614 quotes over 10.9 expiries; the
 ## Files
 
 - `results/attribution/waterfall.csv` the table above (means, medians, bootstrap intervals, paired step changes, Wilcoxon p, days improved); `results/attribution/per_day.csv` every day, every step; `results/attribution/waterfall.png` (300 dpi); `results/attribution/replication_check.csv`; `results/attribution/data_differences.csv`.
-- Code: `exp_attribution.py` (this table), `c2_dh1.py` (the DH1 rebuild), `c2_common.py` (sample, fits, statistics). Cached fits: `results/_cache/attr_steps_v1.pkl`, `daily_fits_v1.pkl`, `repl_v1.pkl`.
+- Code: `scripts/exp_attribution.py` (this table), `scripts/c2_dh1.py` (the DH1 rebuild), `scripts/c2_common.py` (sample, fits, statistics). Cached fits: `results/_cache/attr_steps_v1.pkl`, `daily_fits_v1.pkl`, `repl_v1.pkl`.

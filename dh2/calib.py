@@ -46,7 +46,7 @@ if _os.environ.get("DH2_WIDE"):
 def _jump_shape() -> tuple[float, float]:
     import json
     from pathlib import Path
-    f = Path(__file__).resolve().parents[1] / "config" / "jump_shape.json"
+    f = Path(__file__).resolve().parents[1] / "configs" / "jump_shape.json"
     if f.exists():
         d = json.loads(f.read_text())
         return float(d["mu_j"]), float(d["delta_j"])

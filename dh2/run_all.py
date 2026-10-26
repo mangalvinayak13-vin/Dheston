@@ -8,7 +8,7 @@
     python -m dh2.run_all --retrain-pinn                             # train the PINN checkpoints that are MISSING (plain runs need only final.pt and final_greeks.pt)
 
 Stages run in dependency order. Each declares its outputs; a stage is skipped when all of them exist unless --force. Existing scripts are never edited: a stage calls
-them as subprocesses (run_walk.py, hybrids.py, trade_*.py, exp_*.py, dh2.dq, dh2.svi, ...) or imports their functions; the log of every subprocess is in
+them as subprocesses (scripts/run_walk.py, scripts/hybrids.py, trade_*.py, exp_*.py, dh2.dq, dh2.svi, ...) or imports their functions; the log of every subprocess is in
 results/run_logs/<stage>.log. A plan with estimated costs is printed first; a stage estimated above execution.confirm_over_minutes (or needing the network) asks for
 confirmation (--yes to skip). Worker processes: execution.workers (2). Nothing runs in the background: every stage finishes before the next starts.
 
@@ -158,7 +158,7 @@ def is_cached(stage: Stage, root: Path) -> bool:
 # ============================================================================================================== stage graph
 def _wf_args(cfg: dict, model: str, workers: int, tag: str | None = None) -> list:
     w = cfg["walk_forward"]
-    return ["run_walk.py", "--model", model, "--tag", tag or w["tag"], "--window", w["window"], "--refit", w["refit"], "--prior", w["prior"], "--per-expiry", w["per_expiry"],
+    return ["scripts/run_walk.py", "--model", model, "--tag", tag or w["tag"], "--window", w["window"], "--refit", w["refit"], "--prior", w["prior"], "--per-expiry", w["per_expiry"],
             "--workers", workers, "--chunks", w["chunks"], "--burn", w["burn"], "--nfev-cold", w["nfev_cold"], "--nfev-warm", w["nfev_warm"]]
 
 
@@ -212,8 +212,8 @@ def build_full_stages(cfg: dict) -> dict:
         add(f"walk_{m}", f"Walk-forward of the {m} model ({wf['window']}-day window, refit every {wf['refit']} days)", [f"{res}/walk_{m}_{tag}.pkl"], ["data_check"],
             (lambda c, m=m: c.py(f"walk_{m}", *_wf_args(cfg, m, c.workers))), 150,
             "about 1 h each with 8-9 workers on an idle machine (README, brief: whole programme about 22 h); about 2.5x that with 2 workers (extrapolated, not measured)", "walk-forward")
-        add(f"forecasts_{m}", f"Forecast variants of the {m} model (hybrids.py: smile, carry, revert, lev, carry_res, ...)", [f"{res}/hyb_{m}_{tag}.pkl"], [f"walk_{m}"],
-            (lambda c, m=m: c.py(f"forecasts_{m}", "hybrids.py", "--model", m, "--tag", tag, "--workers", c.workers)), 5,
+        add(f"forecasts_{m}", f"Forecast variants of the {m} model (scripts/hybrids.py: smile, carry, revert, lev, carry_res, ...)", [f"{res}/hyb_{m}_{tag}.pkl"], [f"walk_{m}"],
+            (lambda c, m=m: c.py(f"forecasts_{m}", "scripts/hybrids.py", "--model", m, "--tag", tag, "--workers", c.workers)), 5,
             "the hyb_* file was written about 1 minute after its walk file with 8 workers (file times); about 4x with 2 workers", "walk-forward")
 
     heads = [f"forecasts_{m}" for m in wf["models"]]
@@ -224,25 +224,25 @@ def build_full_stages(cfg: dict) -> dict:
         out = report.build_forecast_tables(cfg, c.root)
         runs = " ".join(cfg["forecasts"]["headline_runs"])
         (c.logdir / "final_table_run.log").unlink(missing_ok=True)
-        c.py("benchmark_table", "final_table.py", *cfg["forecasts"]["headline_runs"], logname="final_table_run.log")
+        c.py("benchmark_table", "scripts/final_table.py", *cfg["forecasts"]["headline_runs"], logname="final_table_run.log")
         text = (c.logdir / "final_table_run.log").read_text()
         (c.logdir / "final_table.txt").write_text(text)
         bad = report.crosscheck_final_table(out["models"], text)
         if bad:
-            raise StageError("results/tables/forecast_scores.csv disagrees with the existing final_table.py:\n  " + "\n  ".join(bad))
-        c.log(f"  forecast_scores.csv reproduces final_table.py ({runs}) to 3 decimals")
+            raise StageError("results/tables/forecast_scores.csv disagrees with the existing scripts/final_table.py:\n  " + "\n  ".join(bad))
+        c.log(f"  forecast_scores.csv reproduces scripts/final_table.py ({runs}) to 3 decimals")
 
-    add("benchmark_table", "Model and benchmark table on the test period (final_table.py logic, paired block-bootstrap intervals), per-year means, robustness over saved runs",
+    add("benchmark_table", "Model and benchmark table on the test period (scripts/final_table.py logic, paired block-bootstrap intervals), per-year means, robustness over saved runs",
         [f"{R}/tables/forecast_scores.csv", f"{R}/tables/forecast_by_year.csv", f"{R}/tables/forecast_daily_rmse.csv", f"{R}/tables/robustness_runs.csv", f"{P['run_logs']}/final_table.txt"],
-        heads, run_benchmark, 0.2, "measured: 4.3 s (the table, the per-year means, 40 robustness bootstraps and the final_table.py cross-check)", "evaluation")
+        heads, run_benchmark, 0.2, "measured: 4.3 s (the table, the per-year means, 40 robustness bootstraps and the scripts/final_table.py cross-check)", "evaluation")
 
     def run_trading(c: Ctx):
         t = [tr["model"], tr["tag"]]
         base = ["--model", tr["model"], "--tag", tr["tag"], "--top", tr["top"]]
-        c.py("trading_tests", "trade_test.py", *base)
-        c.py("trading_tests", "trade_test.py", *base, "--lag", 1)
-        c.py("trading_tests", "trade_robust.py", f"trades_{t[0]}_{t[1]}.pkl", f"trades_{t[0]}_{t[1]}_lag1.pkl")
-        c.py("trading_tests", "trade_matched.py")
+        c.py("trading_tests", "scripts/trade_test.py", *base)
+        c.py("trading_tests", "scripts/trade_test.py", *base, "--lag", 1)
+        c.py("trading_tests", "scripts/trade_robust.py", f"trades_{t[0]}_{t[1]}.pkl", f"trades_{t[0]}_{t[1]}_lag1.pkl")
+        c.py("trading_tests", "scripts/trade_matched.py")
 
     sfx = f"{tr['model']}_{tr['tag']}"
     add("trading_tests", "Trading test: one trade at a time, signal-day close and one day later, robustness, matched comparison",
@@ -302,8 +302,8 @@ def build_full_stages(cfg: dict) -> dict:
         ["data_check"], (lambda c: c.py("dq", "-m", "dh2.dq", "--workers", c.workers)), 1, "measured: 46 s with 2 workers (re-run in this session; all outputs byte-identical to the saved ones)", "C1")
     add("noarb", "No-arbitrage diagnostics (monotonicity, butterfly, calendar) and the scoring sensitivity", [f"{d}/noarb_by_year.csv", f"{d}/noarb_sensitivity.csv", f"{d}/NOARB.md"],
         ["data_check", "forecasts_dhj"], (lambda c: c.py("noarb", "-m", "dh2.noarb")), 0.2, "measured: 2.2 s (re-run in this session; outputs byte-identical)", "C1")
-    add("vix_data", "India VIX history (downloaded only if data/vix/india_vix.csv is missing)", [P["vix_csv"]], [], (lambda c: c.py("vix_data", "fetch_vix.py", "--source", "auto", "--workers", c.workers)), 2,
-        "fetch_vix.py reads one NSE file per trading day (network)", "C1", network=True)
+    add("vix_data", "India VIX history (downloaded only if data/vix/india_vix.csv is missing)", [P["vix_csv"]], [], (lambda c: c.py("vix_data", "scripts/fetch_vix.py", "--source", "auto", "--workers", c.workers)), 2,
+        "scripts/fetch_vix.py reads one NSE file per trading day (network)", "C1", network=True)
     v = f"{R}/vix"
     add("vix", "Model-implied 30-day volatility against India VIX", [f"{v}/vix_vs_model_stats.csv", f"{v}/vix_vs_model_daily.csv", f"{v}/vix_leadlag.csv", f"{v}/vix_vs_model_by_year.csv"] + [
         f"{v}/{n}.png" for n in ("fig_timeseries", "fig_scatter_levels", "fig_scatter_changes", "fig_leadlag", "fig_gap_and_rolling_corr")], ["vix_data", "walk_dh", "walk_dhj"],
@@ -318,44 +318,44 @@ def build_full_stages(cfg: dict) -> dict:
 
     # ---------------------------------------------------------------- added after the independent verification (results/VERIFICATION.md, L1 and L2)
     wb = f"{R}/benchmark_check"
-    add("wing_benchmark", "Is the lead a wing effect? A second model-free benchmark (linear wings) and the split inside / outside yesterday's quoted range (exp_wing_benchmark.py)",
-        [f"{wb}/summary.csv", f"{wb}/per_day.csv"], ["data_check", "forecasts_dhj"], (lambda c: c.py("wing_benchmark", "exp_wing_benchmark.py")), 0.2,
+    add("wing_benchmark", "Is the lead a wing effect? A second model-free benchmark (linear wings) and the split inside / outside yesterday's quoted range (scripts/exp_wing_benchmark.py)",
+        [f"{wb}/summary.csv", f"{wb}/per_day.csv"], ["data_check", "forecasts_dhj"], (lambda c: c.py("wing_benchmark", "scripts/exp_wing_benchmark.py")), 0.2,
         "measured: 1.2 s, one process, from the cached surfaces and hyb_dhj_main.pkl (a rerun reproduced summary.csv and per_day.csv byte for byte); allow up to a minute on a cold cache", "evaluation")
     fv = f"{R}/tables"
-    add("forecast_variants", "The seven forecast variants of hybrids.py (mean reversion, leverage, ...) scored on the test period (exp_variants_table.py)",
-        [f"{fv}/forecast_variants.csv", f"{fv}/forecast_variants.md"], heads, (lambda c: c.py("forecast_variants", "exp_variants_table.py")), 0.2,
+    add("forecast_variants", "The seven forecast variants of scripts/hybrids.py (mean reversion, leverage, ...) scored on the test period (scripts/exp_variants_table.py)",
+        [f"{fv}/forecast_variants.csv", f"{fv}/forecast_variants.md"], heads, (lambda c: c.py("forecast_variants", "scripts/exp_variants_table.py")), 0.2,
         "measured: 2.4 s (reads the three hyb_*_main.pkl files, no refitting)", "evaluation")
 
-    # ---------------------------------------------------------------- C2 stages (the scripts fix their own 3 workers in c2_common.py)
+    # ---------------------------------------------------------------- C2 stages (the scripts fix their own 3 workers in scripts/c2_common.py)
     c2 = ex.get("workers_c2", 3)
     add("daily_fits", "Independent same-day fits of four models on the paired sample (prerequisite of the C2 experiments)", [f"{R}/_cache/daily_fits_v1.pkl"], ["data_check"],
-        (lambda c: c.py("daily_fits", "exp_daily_fits.py")), 20,
+        (lambda c: c.py("daily_fits", "scripts/exp_daily_fits.py")), 20,
         f"cache file times: C2 queue started 12:17, daily_fits_v1.pkl written 12:30 (3 workers, machine shared with other jobs); the script uses {c2} workers", "C2")
     a = f"{R}/attribution"
     add("attribution", "DH1 to DH2.0 step-by-step attribution waterfall", [f"{a}/waterfall.csv", f"{a}/per_day.csv", f"{a}/replication_check.csv", f"{a}/data_differences.csv", f"{a}/waterfall.png"],
-        ["daily_fits", "walk_dh", "walk_dhj", "forecasts_dhj"], (lambda c: c.py("attribution", "exp_attribution.py")), 100,
+        ["daily_fits", "walk_dh", "walk_dhj", "forecasts_dhj"], (lambda c: c.py("attribution", "scripts/exp_attribution.py")), 100,
         "cache file times: about 1.5 h for the steps 0-2 fits (3 workers, shared machine); needs the old research repository's nifty_comparison_detail.csv for the replication table", "C2")
     x = f"{R}/crosssection"
     add("crosssection", "Cross-sectional out-of-sample tests (random 80/20 split and maturity split)", [f"{x}/summary.csv", f"{x}/pairs.csv", f"{x}/per_day.csv", f"{x}/per_split.csv", f"{x}/crosssection.png"],
-        ["data_check"], (lambda c: c.py("crosssection", "exp_crosssection.py")), 280,
+        ["data_check"], (lambda c: c.py("crosssection", "scripts/exp_crosssection.py")), 280,
         "cache file times: about 4.7 h (3 workers, shared machine, upper bound)", "C2")
     b = f"{R}/buckets"
     add("buckets", "Per-bucket same-day implied-vol RMSE for all models", [f"{b}/bucket_rmse.csv", f"{b}/bucket_summary.csv", f"{b}/heatmaps_rmse.png", f"{b}/heatmaps_counts.png"],
-        ["daily_fits", "walk_dh", "walk_dhj"], (lambda c: c.py("buckets", "exp_buckets.py")), 10, "progress file times: minutes after the daily fits (reads the cached fits)", "C2")
+        ["daily_fits", "walk_dh", "walk_dhj"], (lambda c: c.py("buckets", "scripts/exp_buckets.py")), 10, "progress file times: minutes after the daily fits (reads the cached fits)", "C2")
     i = f"{R}/identifiability"
     add("identifiability", "Identifiability: Jacobian condition numbers, standard errors, multi-start solutions", [f"{i}/summary.csv", f"{i}/per_parameter.csv", f"{i}/per_day.csv", f"{i}/identifiability.png"],
-        ["daily_fits"], (lambda c: c.py("identifiability", "exp_identifiability.py")), 90, "cache file times: about 1.5 h (3 workers, shared machine)", "C2")
+        ["daily_fits"], (lambda c: c.py("identifiability", "scripts/exp_identifiability.py")), 90, "cache file times: about 1.5 h (3 workers, shared machine)", "C2")
 
     # ---------------------------------------------------------------- PINN-accelerated calibration
     pc = f"{R}/pinn_calib"
     add("pinn_calib_design", "PINN-accelerated calibration: design on development days", [f"{pc}/frozen_config.json", f"{pc}/design_global_configs.csv", f"{pc}/design_variant_polish_grid.csv", f"{pc}/design_per_day.csv"],
-        ["pinn_checkpoints", "walk_dh"], (lambda c: c.py("pinn_calib_design", "exp_pinn_calib.py", "design", env_extra={"OMP_NUM_THREADS": str(c.workers)})), 30,
+        ["pinn_checkpoints", "walk_dh"], (lambda c: c.py("pinn_calib_design", "scripts/exp_pinn_calib.py", "design", env_extra={"OMP_NUM_THREADS": str(c.workers)})), 30,
         "results/pinn_calib/README.md: about 30 minutes, one process", "pinn calibration")
     add("pinn_calib_test", "PINN-accelerated calibration: the frozen design once on the paired test days", [f"{pc}/_cache/test_days.pkl"], ["pinn_calib_design", "svi"],
-        (lambda c: c.py("pinn_calib_test", "exp_pinn_calib.py", "test", env_extra={"OMP_NUM_THREADS": str(c.workers)})), 15, "results/pinn_calib/README.md: about 15 minutes", "pinn calibration")
+        (lambda c: c.py("pinn_calib_test", "scripts/exp_pinn_calib.py", "test", env_extra={"OMP_NUM_THREADS": str(c.workers)})), 15, "results/pinn_calib/README.md: about 15 minutes", "pinn calibration")
     add("pinn_calib_report", "PINN-accelerated calibration: tables and figures", [f"{pc}/headline.json", f"{pc}/accuracy_by_method.csv", f"{pc}/accuracy_paired.csv", f"{pc}/timing_by_method.csv", f"{pc}/speedup.csv",
         f"{pc}/per_day.csv"] + [f"{pc}/{n}.png" for n in ("fig1_rmse_paired", "fig2_cost_ratio", "fig3_time", "fig4_parameters", "fig5_rmse_difference_over_time", "fig6_design_development_days")],
-        ["pinn_calib_test"], (lambda c: c.py("pinn_calib_report", "exp_pinn_calib.py", "report")), 0.2, "measured: 3.9 s from the cached per-day results (re-run in this session; outputs byte-identical)", "pinn calibration")
+        ["pinn_calib_test"], (lambda c: c.py("pinn_calib_report", "scripts/exp_pinn_calib.py", "report")), 0.2, "measured: 3.9 s from the cached per-day results (re-run in this session; outputs byte-identical)", "pinn calibration")
 
     # ---------------------------------------------------------------- UI adapter, metrics, figures, report
     add("ui_adapter", "UI adapter: today.json with the latest calibrated parameters in the website's format", [P["today_json"]], ["walk_dh", "walk_dhj"],
@@ -402,15 +402,15 @@ def build_full_stages(cfg: dict) -> dict:
             if exists(c.root, f"{res}/hyb_dhj_{a_['tag']}.pkl"):
                 continue
             c.py(f"ablation_{a_['tag']}", *_wf_args(cfg, "dhj", c.workers, a_["tag"]), *a_["args"])      # a later flag overrides the default one
-            c.py(f"ablation_{a_['tag']}", "hybrids.py", "--model", "dhj", "--tag", a_["tag"], "--workers", c.workers)
+            c.py(f"ablation_{a_['tag']}", "scripts/hybrids.py", "--model", "dhj", "--tag", a_["tag"], "--workers", c.workers)
 
     add("ablation_runs", "Robustness reruns of the jump model (windows, refit schedules, priors, memory priors): the saved runs behind the robustness table", [f"{res}/hyb_dhj_{a_['tag']}.pkl" for a_ in ab],
         ["forecasts_dhj"], run_ablations, 150 * max(1, len(ab)), f"about 1 h each with 8-9 workers (queue1/queue4.sh), {len(ab)} runs; about 2.5x with 2 workers (extrapolated)", "walk-forward", optional=True,
         note="the 'slowrefit' and 'wb' (wide bounds, DH2_WIDE=1) and 'dhjs' runs are not regenerated here")
-    add("comparison_note", "Regenerate COMPARISON_1.0_vs_2.0.md and outputs/comparison.json (update_comparison.py; overwrites the note)", ["outputs/comparison.json"], ["forecasts_dhj"],
-        (lambda c: c.py("comparison_note", "update_comparison.py")), 3, "seconds to minutes (estimate)", "legacy", optional=True)
-    add("legacy_figures", "The five original figures of make_figures.py (outputs/figures); superseded by the numbered figures", ["outputs/figures/error_by_year.png"], ["forecasts_dhj"],
-        (lambda c: c.py("legacy_figures", "make_figures.py")), 2, "seconds (estimate)", "legacy", optional=True)
+    add("comparison_note", "Regenerate docs/COMPARISON_1.0_vs_2.0.md and outputs/comparison.json (scripts/update_comparison.py; overwrites the note)", ["outputs/comparison.json"], ["forecasts_dhj"],
+        (lambda c: c.py("comparison_note", "scripts/update_comparison.py")), 3, "seconds to minutes (estimate)", "legacy", optional=True)
+    add("legacy_figures", "The five original figures of scripts/make_figures.py (outputs/figures); superseded by the numbered figures", ["outputs/figures/error_by_year.png"], ["forecasts_dhj"],
+        (lambda c: c.py("legacy_figures", "scripts/make_figures.py")), 2, "seconds (estimate)", "legacy", optional=True)
     return S
 
 

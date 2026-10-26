@@ -1276,8 +1276,8 @@ How this was checked: a grep for every Dhruva folder and module name, and a read
   - The dh2/ package imports only its own modules, NumPy, SciPy and pandas.
   - The one external file it loads is legacy_streamlit_site/models.py (through `importlib`, in dh2/models.py). That is the user's own archived Streamlit pricer, not Dhruva's.
   - Nothing from src/mentor_dh_pinn, single_heston_pinn or experiments/ is imported anywhere.
-- **Three of Dhruva's result files are read,** all by update_comparison.py, the script that writes COMPARISON_1.0_vs_2.0.md:
-  - outputs/real_markets/nifty_comparison/nifty_comparison_summary.json (from the 4 Sep dual PINN study). Row 5 of COMPARISON_1.0_vs_2.0.md prints it as "Black-Scholes 3.04 pts, single Heston 2.36, Double Heston 2.37, PINN + ridge 2.29". The "PINN + ridge" there is Dhruva's dual PINN plus ridge polish, not a PDE PINN.
+- **Three of Dhruva's result files are read,** all by scripts/update_comparison.py, the script that writes docs/COMPARISON_1.0_vs_2.0.md:
+  - outputs/real_markets/nifty_comparison/nifty_comparison_summary.json (from the 4 Sep dual PINN study). Row 5 of docs/COMPARISON_1.0_vs_2.0.md prints it as "Black-Scholes 3.04 pts, single Heston 2.36, Double Heston 2.37, PINN + ridge 2.29". The "PINN + ridge" there is Dhruva's dual PINN plus ridge polish, not a PDE PINN.
   - outputs/real_markets/nifty_selection.json. It supplies the same 10 April-2026 NIFTY dates so that 2.0 is compared on "the old test's own 10 high-volatility days".
   - outputs/unified_v6/finetune_real_summary.json ("NIFTY" block). It is loaded into the comparison JSON as `nifty_ft`, but it is not printed in the markdown table.
 - **read_v1.py is a diagnostic printer.** It also opens finetune_real_summary.json. It looks for nifty_selection.json under outputs/real_markets/nifty_comparison/, which is the wrong path (the file is one folder up), so it prints "MISSING" for that one.

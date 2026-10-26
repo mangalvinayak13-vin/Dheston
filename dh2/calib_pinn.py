@@ -49,7 +49,7 @@ _SMALL = 1e-12
 @dataclass(frozen=True)
 class PinnConfig:
     """Everything the accelerated method is free to choose.  The values in DEFAULT were frozen on development-period days only
-    (exp_pinn_calib.py design stage, results/pinn_calib/design_*.csv)."""
+    (scripts/exp_pinn_calib.py design stage, results/pinn_calib/design_*.csv)."""
     n_starts: int = 128                  # Sobol starting points (a power of two keeps the sequence balanced)
     iters: tuple = (6, 10, 20)           # batched LM iterations in stage 1, 2, 3 ...
     keep: tuple = (32, 8)                # survivors after stage 1, 2 ... (len(keep) == len(iters) - 1)
@@ -410,7 +410,7 @@ def fit_day_pinn(sur: Surrogate, S: Surface, cfg: PinnConfig = DEFAULT, polish_s
 # ------------------------------------------------------------------ the Phase-3 baseline with counters (identical to dh2.calib.fit_day)
 def fit_day_exact(S: Surface, n_starts: int = 4, seed: int = 0, per_expiry: int = 14, max_nfev: int = 120) -> dict:
     """dh2.calib.fit_day('dh', ...) with exact-pricer call counting, wall and CPU timing and every start kept.  The loop, thinning, starts,
-    bounds, loss and scaling are those of calib.fit_day, so the best start equals its result (checked in exp_pinn_calib.py against the C2 cache)."""
+    bounds, loss and scaling are those of calib.fit_day, so the best start equals its result (checked in scripts/exp_pinn_calib.py against the C2 cache)."""
     t0, c0 = time.perf_counter(), time.process_time()
     rng = np.random.default_rng(seed)
     idx = M.thin(S, per_expiry)

@@ -3,7 +3,7 @@
 ## Update 2026-10-09 23:10 IST (user has given 5 days, quality over speed)
 * Round 2 done. First finals (chosen.json: ann=R2_A5, dann=R2_D6, pinn_new=R2_P3, pinn_old=lam_pde 0.1 on same arch) running via logs/b2_final.sh -> tables/m1_runs.csv, m2_runs.csv. These stay on record as "first finals".
 * Round 3 tuning (logs/round3.py, 21 candidates R3_*, equal effort per family) starts when logs/b2_final.done exists. If any pick changes: write chosen_r3.json, rerun finals under method names suffixed _r3, report BOTH sets. Tuning was uneven in round 2 (dANN got lr 2e-3, PINN never did): say so in the report.
-* F1 (fs_queue.sh) and F2 (3 baseline shards, then benchmarks) run concurrently via logs/overnight2.sh; B2 wall times are therefore contended (indicative only).
+* F1 (ops/fs_queue.sh) and F2 (3 baseline shards, then benchmarks) run concurrently via logs/overnight2.sh; B2 wall times are therefore contended (indicative only).
 * After reboot/crash: bash logs/restart_all.sh. Planned extras: 100k-step runs + seed ensemble of the winner, rerun accelerated calibration, wider PINN, larger trading test, verification pass.
 
 ## INTERIM M1 read, 2026-10-10 01:45 IST (first finals; 30,000 steps, seeds 0-2; real held-out mean IV error, vol points; M2/M3/M4 and verdict NOT yet written)

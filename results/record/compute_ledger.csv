@@ -14,4 +14,4 @@ B2 finals,Polishing runs: late large batch and second-order fine-tune,6,60900,2.
 Calibration,"D: accelerated calibration, shipped surrogate (118 test days; exact and accelerated fits both timed)",118,0,0.2155581906742009,results/pinn_calib/per_day.csv,"calibration runs, not optimiser steps"
 Calibration,"D: accelerated calibration, hybrid surrogate (118 test days)",118,0,1.014327842756886,results/pinn_calib_hybrid/per_day.csv,"calibration runs, not optimiser steps"
 Calibration,F2: exact 32-start baseline (118 days),118,0,5.380296637981696,results/baseline_starts/headline.json,run in 3 parallel shards under load
-Full-sample (F1),"All 1,173 test days: calibration, attribution, buckets, crosssection, identifiability (steps done so far)",22316,0,,logs/progress/fs_*_00.json,"22,316 of 22,316 counted steps; still running"
+Full-sample (F1),"All 1,173 test days: calibration, attribution, buckets, crosssection, identifiability (steps done so far)",0,0,,logs/progress/fs_*_00.json,0 of 0 counted steps; still running

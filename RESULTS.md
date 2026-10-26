@@ -32,10 +32,10 @@ no-model forecasts. It also checks the pricing formula, builds a neural-network 
 
 - (a) **The shared-slow-parameter ("structure/state") design is not shown to help.** The waterfall shows the gain comes from the IV-space objective, the global multi-start with the kappa ordering, and Merton jumps. Adding the
   structure/state walk-forward made the diffusion model slightly *worse* (+0.08 vol points next day, p = 0.003). Independent daily jump fits forecast better (1.142) than the walk-forward jump model (1.254) on the same days.
-  Yesterday's misfit adds a further small gain (-0.155) [results/attribution/waterfall.csv; DECISIONS.md decision 11].
+  Yesterday's misfit adds a further small gain (-0.155) [results/attribution/waterfall.csv; docs/DECISIONS.md decision 11].
 - (b) **DH1 is a documented rebuild** of a lost script: close in aggregate (median held-out error 2.53 against 1.0's published 2.37) but not an exact reproduction [results/attribution/README.md].
 - (c) **The PINN:** the plain data-trained network beats the physics-informed network on price accuracy; the hybrid is better on gamma, PDE residual and strike convexity; physics-only does not work as a pricer;
-  the surrogate is valid only inside its training box and covers the diffusion model only [results/pinn/README.md; DECISIONS.md decisions 8-9].
+  the surrogate is valid only inside its training box and covers the diffusion model only [results/pinn/README.md; docs/DECISIONS.md decisions 8-9].
 - (d) **PINN-accelerated calibration** is about 8x faster with the same implied-vol error, but its objective cost is about 0.8% higher (worst day 10.9%); the surrogate alone is not enough and the exact polish is essential;
   it is weaker on days whose exact optimum lies outside the box [results/pinn_calib/README.md].
 - (e) **Near the money the time-scaled smile beats the jump model + misfit** (1.071 against 1.088, a significant difference); the model's advantage is at strikes yesterday did not quote and at short expiries, see (j) [results/stats/tests_test_period.md].
@@ -48,7 +48,7 @@ no-model forecasts. It also checks the pricing formula, builds a neural-network 
   (the line through yesterday's 3 outermost quotes) leads by only **-0.045 [-0.061, -0.032]** (the model is ahead on 71% of days): the linear wings close 78% of the gap. **Inside yesterday's quoted range (93.5% of quotes) the benchmark is slightly better than the model**
   (+0.012 [+0.009, +0.016]; the model is ahead on 52% of days); **outside it (6.5%) the model wins** (1.100 against 1.511 for the linear-wing and 2.288 for the edge-value benchmark). Be plain about the limits of this check: **the linear-wing benchmark was added after the independent verification**,
   it is **one variant only** (3 edge quotes, fixed in advance, not tuned), and **stronger benchmarks (an SVI continuation, a tuned wing) are untested**; the lead over them could be smaller still. The model was not tuned against either benchmark
-  [results/benchmark_check/README.md; results/benchmark_check/summary.csv; results/tables/benchmark_check.md; figure `34_benchmark_inside_outside`; DECISIONS.md decision 12].
+  [results/benchmark_check/README.md; results/benchmark_check/summary.csv; results/tables/benchmark_check.md; figure `34_benchmark_inside_outside`; docs/DECISIONS.md decision 12].
 - (k) **The model's own dynamics add nothing to the forecast.** For the jump model, one-day mean reversion changes the error by -0.002 [-0.006, +0.001]; the leverage update makes it worse (+0.090), leverage plus misfit is worse than the misfit alone (+0.102) and yesterday's smile plus the model-implied change is worse than yesterday's smile (+0.084). The forecasting value of the model is its calibrated state plus yesterday's misfit (Section 6.1) [results/tables/forecast_variants.csv].
 
 Figure for this section: `results/figures/01_summary_panel.png`.
@@ -57,12 +57,12 @@ Figure for this section: `results/figures/01_summary_panel.png`.
 
 ## 2. Data
 
-**Source and period.** NSE India's daily F&O files ("bhavcopy"), 2,470 files from 2016-10-03 to 2026-10-06; an old format through May 2024 and the UDiFF format after [results/dq/README.md; AUDIT.md section 5].
+**Source and period.** NSE India's daily F&O files ("bhavcopy"), 2,470 files from 2016-10-03 to 2026-10-06; an old format through May 2024 and the UDiFF format after [results/dq/README.md; docs/AUDIT.md section 5].
 Only NIFTY index options are used; the files also hold BANKNIFTY from 2024 [results/dq/README.md, "Things to know"]. NSE's closing price is reported even for strikes that did not trade, so untraded rows carry stale prices.
 
 **Per-day surface.** For each day the code builds a *surface*: all out-of-the-money quotes with strike, expiry, call/put, close, implied volatility (by bisection), and vega. Each expiry gets a forward price from **put-call parity**
 (the six strikes nearest the money), and a financing rate is implied from the options and smoothed with a trailing 10-day median so that it only uses past days [dh2/data.py docstring].
-A forward-based design means spot, rate and dividend enter only through the forward and the discount factor [AUDIT.md section 3].
+A forward-based design means spot, rate and dividend enter only through the forward and the discount factor [docs/AUDIT.md section 3].
 
 **Quote funnel, 2016-2026** [results/dq/README.md; results/tables/data_quality_funnel.md]:
 
@@ -81,12 +81,12 @@ All 2,470 days give a usable surface (100%), with 298 quotes a day on average (m
 [results/dq/README.md].
 
 **No-arbitrage diagnostics, not filters.** With a tolerance of one tick (Rs 0.05), 64.1% of quotes take part in at least one violation (monotonicity 14.81%, butterfly convexity 62.68%, calendar 1.64%); with an extra 0.25 vol point of slack for
-closing-print noise, 12.0% do [results/dq/NOARB.md]. Removing them would change every surface and invalidate about 22 hours of finished runs, so they are measured and the forecasts are rescored without them [DECISIONS.md decision 4].
+closing-print noise, 12.0% do [results/dq/NOARB.md]. Removing them would change every surface and invalidate about 22 hours of finished runs, so they are measured and the forecasts are rescored without them [docs/DECISIONS.md decision 4].
 Across all of these exclusion variants the jump model's advantage over the time-scaled smile stays between -0.166 and -0.224 vol points (headline -0.202) [results/dq/NOARB.md; results/tables/noarb_sensitivity.md].
 
 **Split: development 2016-2021, test 2022-2026.** 1,256 development days and 1,173 test days are scored [results/tables/forecast_scores.csv]. The split was fixed before any result existed; all settings were chosen on 2016-2021 and 2022-2026 is
-reported [DECISIONS.md decision 1; README.md]. This is more conservative than a 70/30 split of a short history: the test period spans several volatility regimes and is long, and moving the line after seeing results would be a tuning choice.
-The walk-forward needs 40 burn-in days, so 2,430 days carry a calibration [results/vix/README.md, 2,430 days] and 2,429 are scored as forecasts [COMPARISON_1.0_vs_2.0.md section 2].
+reported [docs/DECISIONS.md decision 1; README.md]. This is more conservative than a 70/30 split of a short history: the test period spans several volatility regimes and is long, and moving the line after seeing results would be a tuning choice.
+The walk-forward needs 40 burn-in days, so 2,430 days carry a calibration [results/vix/README.md, 2,430 days] and 2,429 are scored as forecasts [docs/COMPARISON_1.0_vs_2.0.md section 2].
 Test years are calmer than the development years for every method (time-scaled smile: 1.236 test, 1.624 development) [results/tables/forecast_scores.csv], so levels of error are not comparable across the two periods; the paired differences are what matter.
 
 Figures: `results/figures/07_quote_counts_by_bucket.png`. Tables: `results/tables/data_quality_funnel.md`.
@@ -95,7 +95,7 @@ Figures: `results/figures/07_quote_counts_by_bucket.png`. Tables: `results/table
 
 ## 3. Model specification
 
-**Double Heston** (the brief's model): two independent variance factors, each correlated with the index [AUDIT.md section 2]:
+**Double Heston** (the brief's model): two independent variance factors, each correlated with the index [docs/AUDIT.md section 2]:
 
 ```
 dS/S   = (r - q) dt + sqrt(v1) dW1 + sqrt(v2) dW2
@@ -104,11 +104,11 @@ dv_j   = kappa_j (theta_j - v_j) dt + sigma_j sqrt(v_j) dZ_j        j = 1, 2,   
 
 Ten parameters in the pricer's order `(v0_1, kappa1, theta1, xi1, rho1, v0_2, kappa2, theta2, xi2, rho2)`; `xi` is the brief's `sigma` [dh2/models.py]. Factor 1 is slow, factor 2 fast. In the fit, kappa2 = kappa1 + dk with dk >= 0.2, so the two
 factors cannot swap labels [dh2/calib.py]. The log characteristic function (the Fourier transform of the return distribution, the "fingerprint" that a Fourier pricer uses) is the sum of the two factors' logs, in the "little trap" form of
-Albrecher et al. (2007), which avoids a complex-logarithm branch problem [AUDIT.md section 3]. The Feller condition (2 kappa theta > xi squared) is **not imposed** in 2.0; the pricer does not need it, and the calibrated fast factor is
+Albrecher et al. (2007), which avoids a complex-logarithm branch problem [docs/AUDIT.md section 3]. The Feller condition (2 kappa theta > xi squared) is **not imposed** in 2.0; the pricer does not need it, and the calibrated fast factor is
 non-Feller [dh2/calib.py; results/pricer_validation/README.md, "Two things found in my own COS"].
 
 **Jumps (the extension, the headline model).** A Merton jump component adds `lam` jumps a year with normal log-size (mean `mu_j`, spread `delta_j`), compensated so the forward is unchanged; it is an independent factor, so its log
-characteristic function simply adds to the diffusion's [dh2/models.py]. Thirteen parameters in all. The brief's PDE has no jump term, so the PINN covers the diffusion model only [DECISIONS.md decision 3]; the diffusion model is reported
+characteristic function simply adds to the diffusion's [dh2/models.py]. Thirteen parameters in all. The brief's PDE has no jump term, so the PINN covers the diffusion model only [docs/DECISIONS.md decision 3]; the diffusion model is reported
 next to the jump model throughout. Parameter bounds are in `configs/nifty.yaml`.
 
 ---
@@ -152,11 +152,11 @@ Figures: `results/figures/17_pricer_validation.png`.
 
 **Method** [dh2/calib.py; dh2/struct.py; configs/nifty.yaml]:
 
-- **Residual** for each quote: (model price - market price) / vega, which is the implied-volatility error in vol points to first order. Vega is floored at 0.05 rupees per vol point so near-worthless options carry little weight [DECISIONS.md decision 10].
+- **Residual** for each quote: (model price - market price) / vega, which is the implied-volatility error in vol points to first order. Vega is floored at 0.05 rupees per vol point so near-worthless options carry little weight [docs/DECISIONS.md decision 10].
 - **Robust loss:** soft-L1 with scale 0.8 vol points, because some closing prints are stale.
 - **Bounded multi-start** `scipy.optimize.least_squares`: a flat-volatility corner plus random starts (4 in the daily fit), with the kappa2 = kappa1 + dk ordering, warm-started where possible.
 - **Walk-forward:** structural parameters over a trailing 40-day window refitted every 10 days; today's two variance levels fitted each day (the "structure/state split"; see (a) above for what the evidence says about it).
-- **Forecast variants** [hybrids.py]: "carry" uses today's calibrated model on tomorrow's surface; "carry_res" ("+ misfit") adds yesterday's market-minus-model error, carried in log-moneyness.
+- **Forecast variants** [scripts/hybrids.py]: "carry" uses today's calibrated model on tomorrow's surface; "carry_res" ("+ misfit") adds yesterday's market-minus-model error, carried in log-moneyness.
 
 **What fixed DH1: the attribution waterfall.** DH1 is the 1.0 research project's calibration style (price-space objective, independent daily fits from a latent coordinate system, five fixed starts), rebuilt on 1.0's own data (step 0); the clean data of the later steps comes in at step 1. Each step adds one change; all 118 sampled test days
 (every 10th test trading day) are paired across steps; intervals are 95% bootstrap over days; p-values are paired Wilcoxon against the previous step [results/attribution/README.md; results/attribution/waterfall.csv].
@@ -177,7 +177,7 @@ Reference rows on the same days: yesterday's smile 1.585, time-scaled smile 1.33
 
 - The gains are the IV-space objective (-1.05), the global multi-start with the kappa ordering (-1.04) and the jumps (-1.66), then the misfit (-0.155). The data cleaning is not significant on its own (p = 0.26).
 - Step 4 (the structure/state walk-forward) makes the diffusion model slightly **worse**, and independent jump fits (1.142) forecast better than the walk-forward jump model (1.254). The shared-slow-parameter design is therefore **not** shown to help; the earlier claim is withdrawn
-  [DECISIONS.md decision 11]. It is kept only because all the finished walk-forward results were produced with it. Step 4 also bundles the split and the walk-forward refits, which no saved result can separate; step 2 bundles the loss space, the weights and the robust loss; step 3 bundles
+  [docs/DECISIONS.md decision 11]. It is kept only because all the finished walk-forward results were produced with it. Step 4 also bundles the split and the walk-forward refits, which no saved result can separate; step 2 bundles the loss space, the weights and the robust loss; step 3 bundles
   multi-start, bounds and the ordering [results/attribution/README.md, "Caveats"]. (The 1.0 latent coordinates also imposed the Feller condition, which `fit_day` does not [results/attribution/README.md, DH1 recipe; dh2/calib.py]; no saved result separates that effect either.)
 - **DH1 is a rebuild, not an exact reproduction.** The script behind 1.0's published NIFTY table was lost. The rebuilt recipe reproduces 1.0's data universe exactly (same quote and expiry counts on all ten dates of April 2026) but not its held-out set (170-193 quotes per date against 133-142) or its Black-Scholes
   sigma (10% higher). Its median held-out error is 2.53 vol points against 1.0's published 2.37 (+7%; per-date correlation 0.74) [results/attribution/README.md; results/attribution/replication_check.csv]. On 1.0's own metric (held-out third, expiries of 20 to 800 days) the same rebuilt recipe scores 2.27 on the 118 days;
@@ -214,7 +214,7 @@ The jump model alone ties the benchmark (its interval includes zero); only the j
 
 **Robustness.** Fifteen jump-model runs (the headline run itself plus 14 reruns, one of them the known-buggy frozen-refit run) with different windows (20 to 120 days), refit schedules, prior strengths, a pattern-memory prior, wide bounds and a daily jump rate score between 1.033 and 1.036 for the final forecast on the test period, while the pure model forecast ranges from
 1.185 to 1.436 [results/tables/robustness_runs.csv; results/tables/robustness_memory.md]. This shows that the final forecast is almost insensitive to the model's slow settings, in line with decision 11 (yesterday's misfit supplies most of the forecast); it is evidence of insensitivity to settings, not of robustness of the model's structure, and it is not an overfitting test. Pattern memory as a forecast correction changes the final forecast by -0.004 [-0.012, +0.003] (not significant) and the time-scaled smile by -0.029 [-0.043, -0.018]; as a prior it changes nothing
-[results/tables/robustness_memory.md; COMPARISON_1.0_vs_2.0.md]. Some memory and jump settings landed at the edge of the grid searched, so a wider search could move them [COMPARISON_1.0_vs_2.0.md section 5].
+[results/tables/robustness_memory.md; docs/COMPARISON_1.0_vs_2.0.md]. Some memory and jump settings landed at the edge of the grid searched, so a wider search could move them [docs/COMPARISON_1.0_vs_2.0.md section 5].
 
 ### 6.2 Paired tests (Wilcoxon and Diebold-Mariano)
 
@@ -230,12 +230,12 @@ Test period, 1,173 days, the daily next-day IV RMSE as the loss; Holm adjustment
 | Heston + misfit | time-scaled smile | +0.181 | 34% | +18.87 | B better |
 
 **Near the money (absolute ln(K/F) at most 0.04):** jump model + misfit 1.088 against the time-scaled smile 1.071, difference +0.017, model better on only 47% of days, Wilcoxon (Holm) p = 2.85e-07, Diebold-Mariano stat +9.41: **the benchmark is better**.
-The model's advantage is therefore not at the money; the next subsection says where it is [results/stats/tests_test_period.md; COMPARISON_1.0_vs_2.0.md section 3].
+The model's advantage is therefore not at the money; the next subsection says where it is [results/stats/tests_test_period.md; docs/COMPARISON_1.0_vs_2.0.md section 3].
 
 ### 6.2b Where the lead comes from: strikes yesterday did not quote (added after the independent verification)
 
 The time-scaled smile reads yesterday's smile by interpolation and, for a strike outside the range yesterday quoted, repeats the edge value. The independent verification (results/VERIFICATION.md, L1) split the test quotes by whether the strike lies inside that range;
-`exp_wing_benchmark.py` repeats the split and adds a second model-free benchmark that continues the wings linearly (the line through yesterday's 3 outermost quotes, floored at 2 vol points). Test period, 1,173 days, 524,959 quotes; mean daily RMSE in vol points; 95% moving-block bootstrap
+`scripts/exp_wing_benchmark.py` repeats the split and adds a second model-free benchmark that continues the wings linearly (the line through yesterday's 3 outermost quotes, floored at 2 vol points). Test period, 1,173 days, 524,959 quotes; mean daily RMSE in vol points; 95% moving-block bootstrap
 [results/benchmark_check/summary.csv; results/tables/benchmark_check.md; figure `34_benchmark_inside_outside`]:
 
 | Quotes | Edge-value benchmark (time-scaled smile) | Linear-wing benchmark | Jump model + misfit | Model minus edge-value | Model minus linear-wing [95%] | Days model ahead of linear-wing |
@@ -246,11 +246,11 @@ The time-scaled smile reads yesterday's smile by interpolation and, for a strike
 
 Reading it: the linear wings close 78% of the headline gap; the model's remaining lead is -0.045 vol points, still clear of zero. Inside the range, where the two benchmarks are identical by construction, the benchmark is slightly better than the model. The model's value is at strikes yesterday did not quote.
 Limits, stated plainly: the linear-wing benchmark was added after the verification and after the headline; only this one variant was tried (its 3-quote setting was fixed before any score was computed, nothing was tuned); stronger benchmarks (an SVI continuation, a tuned number of edge quotes) are untested and could shrink the lead further.
-The earlier sentence "the model's advantage is in the wings and at short expiries" is correct but the file it cited only split quotes at absolute k 0.04; the in-range split is the sharper statement [DECISIONS.md decision 12].
+The earlier sentence "the model's advantage is in the wings and at short expiries" is correct but the file it cited only split quotes at absolute k 0.04; the in-range split is the sharper statement [docs/DECISIONS.md decision 12].
 
 ### 6.2c Forecast variants that the main table did not show (null results)
 
-hybrids.py stores seven forecasts per model; the tables above show two. For the jump model on the test period [results/tables/forecast_variants.csv, .md; written by `exp_variants_table.py`; scored with dh2/evalpairs.py on the same days as `final_table.py`]:
+scripts/hybrids.py stores seven forecasts per model; the tables above show two. For the jump model on the test period [results/tables/forecast_variants.csv, .md; written by `scripts/exp_variants_table.py`; scored with dh2/evalpairs.py on the same days as `scripts/final_table.py`]:
 
 | Forecast (jump model) | Dev | Test | Compared with | Test minus that forecast [95%] |
 |---|---|---|---|---|
@@ -338,7 +338,7 @@ error would have been caught. No change to the equation was needed [results/pinn
 - **The hybrid is better where the physics matters:** median gamma error 1.8-2.4% of the Black gamma against 2.5-6.0% for data-only; PDE residual median 0.36 against 0.73; butterfly-convexity violations at tolerance 1e-6 in 0.027% / 0.008% / 0.009% of triples (hybrid, three seeds) against 0.24% / 1.04% / 0.24% (data-only). The exact pricer has zero violations. The surrogate is therefore not arbitrage-free by construction
   [results/pinn/README.md, section 4].
 - **Physics-only does not work as a pricer:** the lowest PDE residual of all (0.26) and a 1.3 vol point price error. A small normalised PDE residual does not pin down the price [results/pinn/README.md, section 5].
-- Decision taken as measured, not chosen in advance: the data-only network (`final.pt`) is used for calibration speed and the hybrid (`final_greeks.pt`) for Greeks [DECISIONS.md decision 8].
+- Decision taken as measured, not chosen in advance: the data-only network (`final.pt`) is used for calibration speed and the hybrid (`final_greeks.pt`) for Greeks [docs/DECISIONS.md decision 8].
 
 **Speed** (one real chain of 283 quotes in 8 expiries; the exact pricer is already 38 microseconds per quote) [results/pinn/tables/speed.csv; results/tables/pinn_speed.md]:
 
@@ -433,7 +433,7 @@ Figures: `results/figures/09_svi_vs_dh_by_day.png`, `10_svi_vs_dh_by_bucket.png`
 ## 12. Trading test
 
 One trade is one NIFTY option (the 5 most-traded contracts a day within 5% of the forward, 5 to 45 days to expiry), bought if the model says it is cheap and sold if rich (or if its volatility forecast is above or below today's market volatility), at the day's close, closed at the next close. A win is a profit above zero after cost; "hedged"
-removes the index move with the option's delta on the forward. Thresholds were chosen on 2016-2021; the rows are the 2022-2026 test years; cost is a share of the option price on each side [trade_test.py docstring; COMPARISON_1.0_vs_2.0.md]. Ranges resample whole days.
+removes the index move with the option's delta on the forward. Thresholds were chosen on 2016-2021; the rows are the 2022-2026 test years; cost is a share of the option price on each side [scripts/trade_test.py docstring; docs/COMPARISON_1.0_vs_2.0.md]. Ranges resample whole days.
 
 **Entered at the signal day's close** [results/tables/trading_summary.md]:
 
@@ -445,7 +445,7 @@ removes the index move with the option's delta on the forward. Thresholds were c
 | rich_cheap_edge / hedged | 0% | 1,313 | 44.5 | 41.9 | +6.48 [+2.33, +11.21] |
 | rich_cheap_edge / hedged | 1% | 1,313 | 42.0 | 39.0 | +4.34 [+0.19, +8.98] |
 
-**The same trades entered one day later** (matched on signal day and contract; no cost) [COMPARISON_1.0_vs_2.0.md section 2; metrics.json `trading.matched.*`]:
+**The same trades entered one day later** (matched on signal day and contract; no cost) [docs/COMPARISON_1.0_vs_2.0.md section 2; metrics.json `trading.matched.*`]:
 
 | Signal / holding | Matched trades | Wins per 100: signal close / one day later | Rs per trade: signal close / one day later | Profit lost by waiting [95% range] |
 |---|---|---|---|---|
@@ -456,7 +456,7 @@ removes the index move with the option's delta on the forward. Thresholds were c
 
 **Reading it (g).** In the rows of `results/tables/trading_summary.md` 41.1 to 45.0 of 100 trades profit; in the matched table above the signal-close wins are 45.8 to 48.2 and the one-day-later wins 40.6 to 44.6 (37.7 to 43.6 at a 1% cost). A coin flip (50) is not the right yardstick: the relevant control is the "blind trades, same mix" column (38.5 to 44.9), which the model beats by 1.5 to 3.0 wins per 100 in the signal-day rows; always selling the same options wins 61 to 65 of 100 trades (its average is negative or about zero, except +2.06 rupees for the plain rich/cheap rule), so the win count alone is a weak signal [results/VERIFICATION.md L7, recomputed from data/results/trades_dhj_main.pkl]. The model mostly says buy, and a bought option loses a day of time value, so the typical trade loses; the average is positive because wins are larger than losses (the median trade is negative in
 every row). At the signal day's closing price **all four** versions have a positive average whose range stays above zero with no cost (lower ends +1.35, +1.83, +0.22, +2.33 rupees), and only the index-hedged rich/cheap version stays above zero at a 1% cost (+0.19). Entered one day later, the two hedged versions lose most of their profit and turn negative at 1% cost, but the size of
-that loss is itself not statistically certain (its range includes zero), and none of the **matched** one-day-later averages is distinguishable from zero. This does not hold for the first table: its 4,525-trade hedged one-day-later rows at 1% cost are -2.04 [-3.31, -0.76] and -2.02 [-3.25, -0.70] rupees per trade, which exclude zero (negative). **The edge is not shown to survive a one-day delay.** The rich/cheap signal is the kind that a one-print bounce in closing prices can produce, so even "a possible edge" at the signal-day close is generous (the verifier's reading, not tested). Closing prints are last trades, not quotes you can deal at. An independent audit found no look-ahead [COMPARISON_1.0_vs_2.0.md].
+that loss is itself not statistically certain (its range includes zero), and none of the **matched** one-day-later averages is distinguishable from zero. This does not hold for the first table: its 4,525-trade hedged one-day-later rows at 1% cost are -2.04 [-3.31, -0.76] and -2.02 [-3.25, -0.70] rupees per trade, which exclude zero (negative). **The edge is not shown to survive a one-day delay.** The rich/cheap signal is the kind that a one-print bounce in closing prices can produce, so even "a possible edge" at the signal-day close is generous (the verifier's reading, not tested). Closing prints are last trades, not quotes you can deal at. An independent audit found no look-ahead [docs/COMPARISON_1.0_vs_2.0.md].
 Note: the "one day later" rows of the first table (`trading_summary`) use different signal thresholds for some versions (the 4,525-trade hedged rows use no threshold), so the matched table above is the fair comparison. This is a backtest, **not investment advice**.
 
 ---
@@ -464,9 +464,9 @@ Note: the "one day later" rows of the first table (`trading_summary`) use differ
 ## 13. Limitations
 
 - **Data.** NSE end-of-day files hold closing prints, not simultaneous quotes; illiquid options can be stale, which flatters persistence in the thin early years (2016-2018). The data are not filtered for no-arbitrage violations (64.1% of quotes take part in one at a tolerance of one tick); the headline difference is robust to excluding them (Section 2).
-- **Timing.** Time to expiry is date-level (calendar days / 365); the expiry's time of day (15:30) is not modelled, which matters only for 1 to 3 day options [AUDIT.md section 4]. Options within 3 days of expiry are dropped.
+- **Timing.** Time to expiry is date-level (calendar days / 365); the expiry's time of day (15:30) is not modelled, which matters only for 1 to 3 day options [docs/AUDIT.md section 4]. Options within 3 days of expiry are dropped.
 - **Shortest expiries.** The model's errors are largest at 3 to 7 days (Section 6.3); the walk-forward jump model is worse than a fresh daily jump fit there.
-- **Model range.** Variance levels are bounded above (0.30 per factor), so the model is capped near the March 2020 peak (16 days) [results/vix/README.md]; a wide-bounds run helps the pure model in 2020 but not the final forecast [COMPARISON_1.0_vs_2.0.md section 3].
+- **Model range.** Variance levels are bounded above (0.30 per factor), so the model is capped near the March 2020 peak (16 days) [results/vix/README.md]; a wide-bounds run helps the pure model in 2020 but not the final forecast [docs/COMPARISON_1.0_vs_2.0.md section 3].
 - **Identifiability.** Individual parameters are not identified; do not interpret them one by one (Section 7).
 - **Structure/state design** is not shown to help (Section 5); the headline walk-forward numbers come from a configuration that independent jump fits beat on the 118 sampled days (1.142 against 1.254, no misfit in either).
 - **Near the money** the time-scaled smile is better than the model (Section 6.2). **The diffusion model** loses to the benchmark and, in one test, to plain Heston.
@@ -475,7 +475,7 @@ Note: the "one day later" rows of the first table (`trading_summary`) use differ
 - **PINN.** Valid only inside its box; diffusion only; 30,000-step budget stopped early; three seeds; the surrogate is not arbitrage-free by construction.
 - **PINN-accelerated calibration.** Higher objective cost (about 0.8%), non-converged polish on 115 of 118 days, weaker when the optimum is outside the box; 118 days and one seed; applies to the diffusion model only.
 - **Samples.** The expensive experiments use 118 days spaced 10 trading days apart; the intervals resample days and may be slightly narrow because volatility regimes persist [results/pinn_calib/README.md].
-- **Comparison with 1.0.** DH1 is a rebuild (Section 5). 1.0 and 2.0 differ in data, instrument and metric; rows marked "not identical" in `COMPARISON_1.0_vs_2.0.md` are not like-for-like.
+- **Comparison with 1.0.** DH1 is a rebuild (Section 5). 1.0 and 2.0 differ in data, instrument and metric; rows marked "not identical" in `docs/COMPARISON_1.0_vs_2.0.md` are not like-for-like.
 - **Trading.** Backtest on closing prints; the edge is not shown to survive a one-day delay; not advice.
 - **Pricer.** Maxima are for options worth at least Rs 0.05; one documented corner case (Section 4); QuantLib was not available and was not used for a cross-check.
 
@@ -484,7 +484,7 @@ Note: the "one day later" rows of the first table (`trading_summary`) use differ
 ## 14. Future work
 
 - Retrain the surrogate with a wider box (the exact optimum lies outside the box on 16% of days) and for longer; test whether the ranking of data-only against hybrid changes with a bigger budget (not tested).
-- A PINN with a jump (integro-differential) term, so that it can price the headline model [DECISIONS.md decision 3].
+- A PINN with a jump (integro-differential) term, so that it can price the headline model [docs/DECISIONS.md decision 3].
 - Separate the structure/state split from the walk-forward refits and the three bundled parts of step 3 in the waterfall (no saved result can do this now), and test independent jump fits plus misfit on the full test period.
 - Fix the pricer's integration spacing so that it shrinks with the spread of the distribution (a documented, tested remedy) [results/pricer_validation/README.md].
 - Extend the heavy tests from 118 sampled days to all test days; search wider than the edges of the memory and jump grids; run BANKNIFTY.
@@ -502,7 +502,7 @@ Note: the "one day later" rows of the first table (`trading_summary`) use differ
 - Lewis, A. L. (2001). A simple option formula for general jump-diffusion and other exponential Levy processes.
 - Carr, P. and Madan, D. (1999). Option valuation using the fast Fourier transform.
 - Andersen, L. (2008). Simple and efficient simulation of the Heston stochastic volatility model.
-- Jaeckel, P. (2015). Let's be rational. (Not used: implied volatilities here come from a vectorised bisection, accurate to float64 round-off [AUDIT.md section 5].)
+- Jaeckel, P. (2015). Let's be rational. (Not used: implied volatilities here come from a vectorised bisection, accurate to float64 round-off [docs/AUDIT.md section 5].)
 - Gatheral, J. and Jacquier, A. (2014). Arbitrage-free SVI volatility surfaces.
 - Raissi, M., Perdikaris, P. and Karniadakis, G. E. (2019). Physics-informed neural networks: a deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations.
 - Horvath, B., Muguruza, A. and Tomas, M. (2021). Deep learning volatility.
@@ -514,9 +514,9 @@ References are cited by author, year and title only.
 
 ## Notes on sources
 
-- Numbers that come from configuration or code constants rather than a results file: the walk-forward window (40 days), refit interval (10 days), burn-in (40 days), bootstrap block and resamples (20 and 2,000) and parameter bounds [configs/nifty.yaml; also results/PIPELINE.md]; the soft-L1 scale (0.8) and vega floor (0.05) [dh2/calib.py; DECISIONS.md decision 10]; the parity strike count (6) [dh2/data.py; results/dq/README.md].
-- The Section 12 "Rs per trade" and "wins" for matched trades come from `COMPARISON_1.0_vs_2.0.md` and `results/metrics.json` (source `data/trade_matched_dhj_main.json`), not from a file in `results/tables/`.
-- "The median trade is negative in every row" is read from the median column of the trading table in `COMPARISON_1.0_vs_2.0.md`.
+- Numbers that come from configuration or code constants rather than a results file: the walk-forward window (40 days), refit interval (10 days), burn-in (40 days), bootstrap block and resamples (20 and 2,000) and parameter bounds [configs/nifty.yaml; also results/PIPELINE.md]; the soft-L1 scale (0.8) and vega floor (0.05) [dh2/calib.py; docs/DECISIONS.md decision 10]; the parity strike count (6) [dh2/data.py; results/dq/README.md].
+- The Section 12 "Rs per trade" and "wins" for matched trades come from `docs/COMPARISON_1.0_vs_2.0.md` and `results/metrics.json` (source `data/trade_matched_dhj_main.json`), not from a file in `results/tables/`.
+- "The median trade is negative in every row" is read from the median column of the trading table in `docs/COMPARISON_1.0_vs_2.0.md`.
 - The development-period test of the forecast (dev columns) is from `results/tables/forecast_scores.csv`.
-- Sections 6.2b and 6.2c come from `results/benchmark_check/summary.csv` and `results/tables/forecast_variants.csv`, written by `exp_wing_benchmark.py` and `exp_variants_table.py` after the independent verification (both are pipeline stages and are in `results/metrics.json`).
+- Sections 6.2b and 6.2c come from `results/benchmark_check/summary.csv` and `results/tables/forecast_variants.csv`, written by `scripts/exp_wing_benchmark.py` and `scripts/exp_variants_table.py` after the independent verification (both are pipeline stages and are in `results/metrics.json`).
 - Numbers quoted from `results/VERIFICATION.md` rather than from a results file (the verifier's own recomputation): the always-selling win rate (61 to 65 of 100), the pooled identifiability medians (0.153; 1.4%; 2.8-3.0%), the 4.30 vol point and Rs 4.1e-5 figures of the pricer scope, and the re-measurement of `final.pt` below Rs 1.

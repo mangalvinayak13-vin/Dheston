@@ -1,5 +1,5 @@
 """Public-wording gate for the built sites: fails (exit 1) if any VISIBLE text, title, description or shipped data string contains version / upgrade / before-and-after wording.
-    python3 site_src/public_words_check.py      (run by refresh_site.py after every build)
+    python3 site_src/public_words_check.py      (run by scripts/refresh_site.py after every build)
 Scans, in both fresh site folders: *.html (visible text, title, meta, alt), the string values of assets/data/content.json and assets/data/pricer.json, surface.html,
 and the file names shipped under website/ (no 'dh2', 'v2', ... in a public path).  Numeric values such as 'sigma2 about 1 to 2.5' are written so they do not match.
 """

@@ -1,5 +1,5 @@
 # Event-day stress test of the final surrogate (14 Oct 2026, exploratory; protocol written first in PREREG.md)
-Final network = hybrid, 400,000 steps, EMA, 3-seed ensemble; comparison = differential ANN, 400,000 steps, 3-seed ensemble. Truth = exact pricer. Script `exp_stress_days.py`, per-day table `per_day.csv`, numbers `summary.json`.
+Final network = hybrid, 400,000 steps, EMA, 3-seed ensemble; comparison = differential ANN, 400,000 steps, 3-seed ensemble. Truth = exact pricer. Script `scripts/exp_stress_days.py`, per-day table `per_day.csv`, numbers `summary.json`.
 Days: 9 of the 11 event days (2016-11-09 has no calibrated fit, the walk-forward fits start 2016-12-02; 2020-02-01 was a Saturday session with no chain in the data) and 20 seeded ordinary days.
 
 | Mean |implied-vol error| vs the exact pricer (vol points) | Event days (9, pooled over quotes) | Ordinary days (20) | Ratio |

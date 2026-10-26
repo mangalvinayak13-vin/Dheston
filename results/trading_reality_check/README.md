@@ -1,6 +1,6 @@
 # Trading edge versus data snooping (White's Reality Check)
 
-Script: `exp_reality_check.py`. Variants: 2 signals x 2 holdings x 2 entry rules = 8, thresholds chosen on 2016-2021, scored 2022-01-01 on at 2% cost per side
+Script: `scripts/exp_reality_check.py`. Variants: 2 signals x 2 holdings x 2 entry rules = 8, thresholds chosen on 2016-2021, scored 2022-01-01 on at 2% cost per side
 (top-20 contracts per day, `data/results/trades_dhj_main_top20*.pkl`). Daily return on the stake = premium-weighted net return of that day's signalled trades; no trade = 0.
 Null hypothesis: no variant has a positive mean. Stationary bootstrap, 5,000 draws, mean block 10 days. 1,139 days.
 
@@ -23,7 +23,7 @@ Reality Check p-value for the best variant (rich/cheap, option only, same close)
 * Daily returns are on premium (option price) and very noisy (daily SD 17-54%); the Sharpe-like ratios are on that stake, not on a real account, and ignore margin, lot sizes, tax and slippage beyond the 2% cost.
 * Only 8 variants are counted. Earlier exploratory settings (thresholds, top-5 versus top-20) were not all logged, so the true number of looks may be larger; the p-value is a lower bound on the snooping adjustment.
 
-## Round 2: three pre-registered ideas (11 Oct 2026; `PREREG2.md` written before the run, `exp_trading_ideas.py`, run once)
+## Round 2: three pre-registered ideas (11 Oct 2026; `PREREG2.md` written before the run, `scripts/exp_trading_ideas.py`, run once)
 Tables: `ideas2_results.csv`, `ideas2_pnl_rs1lakh.csv`, `ideas2_selected.json`. Same data, 2% cost per side, test = 2022 onwards. Parameters of H and N were chosen on development days only (H: T_days<=15; N: premium >= Rs 20 same-close, Rs 2 next-day).
 | Same-close entry | Mean daily return on stake | Difference vs baseline (98.3% lower bound) | Beats luck | Rs 5,000/day, 2022-26 total (95% interval) |
 |---|---|---|---|---|

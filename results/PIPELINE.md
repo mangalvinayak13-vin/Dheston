@@ -28,7 +28,7 @@ A plan with estimated costs is printed before anything runs. A stage estimated a
 refuses to start unless `--yes` is given. The downloaders run only if the raw NSE files are missing. Every stage runs in the foreground, one after the other; subprocess output goes to
 `results/run_logs/<stage>.log`, the real elapsed time of each stage to `results/run_logs/last_run.json` and `run_history.jsonl`. No background process is left behind.
 
-Existing scripts are not edited: a stage calls them as subprocesses (`run_walk.py`, `hybrids.py`, `final_table.py`, `trade_*.py`, `exp_*.py`, `dh2.dq`, `dh2.svi`, ...) or imports their functions
+Existing scripts are not edited: a stage calls them as subprocesses (`scripts/run_walk.py`, `scripts/hybrids.py`, `scripts/final_table.py`, `trade_*.py`, `exp_*.py`, `dh2.dq`, `dh2.svi`, ...) or imports their functions
 (`run_walk.worker`, `hybrids.chunk`, `tournament.boot`, `dh2.stats.compare`, ...).
 
 ## Stages
@@ -42,24 +42,24 @@ estimates, labelled as such. "Measured here" is the real elapsed time of the sta
 | 1 | `data_check` | Check the raw NSE files and the surface cache (never downloads unless raw files are missing) | 1 | <1 min; seconds when cached; building the cache from the raw files takes minutes (dh2/data.py); the downloaders (only if raw files are missing) take hours | 0.1 s |
 | 2 | `tests_fast` | Fast tests (pricer cross-checks, PINN, calibration, statistics, this pipeline) | 1 | <1 min; measured: about 17 s on this machine with warm caches (172 fast tests pass, 14 slow ones are deselected, 2 are expected failures); a cold cache adds the one-off surface build | 16.8 s |
 | 3 | `walk_dh` | Walk-forward of the dh model (40-day window, refit every 10 days) | 1 | 2.5 h; about 1 h each with 8-9 workers on an idle machine (README, brief: whole programme about 22 h); about 2.5x that with 2 workers (extrapolated, not measured) | not re-run (cached) |
-| 4 | `forecasts_dh` | Forecast variants of the dh model (hybrids.py: smile, carry, revert, lev, carry_res, ...) | 1 | 5 min; the hyb_* file was written about 1 minute after its walk file with 8 workers (file times); about 4x with 2 workers | not re-run (cached) |
+| 4 | `forecasts_dh` | Forecast variants of the dh model (scripts/hybrids.py: smile, carry, revert, lev, carry_res, ...) | 1 | 5 min; the hyb_* file was written about 1 minute after its walk file with 8 workers (file times); about 4x with 2 workers | not re-run (cached) |
 | 5 | `walk_dhj` | Walk-forward of the dhj model (40-day window, refit every 10 days) | 1 | 2.5 h; about 1 h each with 8-9 workers on an idle machine (README, brief: whole programme about 22 h); about 2.5x that with 2 workers (extrapolated, not measured) | not re-run (cached) |
-| 6 | `forecasts_dhj` | Forecast variants of the dhj model (hybrids.py: smile, carry, revert, lev, carry_res, ...) | 1 | 5 min; the hyb_* file was written about 1 minute after its walk file with 8 workers (file times); about 4x with 2 workers | not re-run (cached) |
+| 6 | `forecasts_dhj` | Forecast variants of the dhj model (scripts/hybrids.py: smile, carry, revert, lev, carry_res, ...) | 1 | 5 min; the hyb_* file was written about 1 minute after its walk file with 8 workers (file times); about 4x with 2 workers | not re-run (cached) |
 | 7 | `walk_heston` | Walk-forward of the heston model (40-day window, refit every 10 days) | 1 | 2.5 h; about 1 h each with 8-9 workers on an idle machine (README, brief: whole programme about 22 h); about 2.5x that with 2 workers (extrapolated, not measured) | not re-run (cached) |
-| 8 | `forecasts_heston` | Forecast variants of the heston model (hybrids.py: smile, carry, revert, lev, carry_res, ...) | 1 | 5 min; the hyb_* file was written about 1 minute after its walk file with 8 workers (file times); about 4x with 2 workers | not re-run (cached) |
-| 9 | `benchmark_table` | Model and benchmark table on the test period (final_table.py logic, paired block-bootstrap intervals), per-year means, robustness over saved runs | 5 | <1 min; measured: 4.3 s (the table, the per-year means, 40 robustness bootstraps and the final_table.py cross-check) | 4.3 s |
+| 8 | `forecasts_heston` | Forecast variants of the heston model (scripts/hybrids.py: smile, carry, revert, lev, carry_res, ...) | 1 | 5 min; the hyb_* file was written about 1 minute after its walk file with 8 workers (file times); about 4x with 2 workers | not re-run (cached) |
+| 9 | `benchmark_table` | Model and benchmark table on the test period (scripts/final_table.py logic, paired block-bootstrap intervals), per-year means, robustness over saved runs | 5 | <1 min; measured: 4.3 s (the table, the per-year means, 40 robustness bootstraps and the scripts/final_table.py cross-check) | 4.3 s |
 | 10 | `trading_tests` | Trading test: one trade at a time, signal-day close and one day later, robustness, matched comparison | 5 | 3 min; measured: 2.2 min for the four commands (re-run in this session; all five JSON files and both trade pickles came out byte-identical) | 2.2 min |
 | 11 | `pricer_validation` | Pricer validation: project pricer against COS, Lewis and Monte Carlo (and the mpmath characteristic-function scan) | 3 | 16 min; results/pricer_validation/README.md: make_validation.py about 10 min, cf_scan_mpmath.py about 6 min, one process | not re-run (cached) |
 | 12 | `pinn_checkpoints` | PINN checkpoints: a plain run needs only `final.pt` and `final_greeks.pt` (the two in git, 2 outputs); the other 14 seed / ablation checkpoints are trained only with `--retrain-pinn` (then 16 outputs) | 2 | 48 min; results/pinn/README.md: 48 GPU minutes in all for the final runs (only when --retrain-pinn and a checkpoint is missing) | not re-run (cached) |
 | 13 | `pinn_validation` | PINN validation from the shipped checkpoints: held-out accuracy, Greeks, arbitrage, speed, PDE residual, domain, figures | 17 | 4 min; results/pinn/README.md: about 3 minutes of validation | not re-run (cached) |
 | 14 | `dq` | Data-quality report: quotes surviving each filter, per year and on ten sample days | 3 | 1 min; measured: 46 s with 2 workers (re-run in this session; all outputs byte-identical to the saved ones) | 46.1 s |
 | 15 | `noarb` | No-arbitrage diagnostics (monotonicity, butterfly, calendar) and the scoring sensitivity | 3 | <1 min; measured: 2.2 s (re-run in this session; outputs byte-identical) | 2.2 s |
-| 16 | `vix_data` | India VIX history (downloaded only if data/vix/india_vix.csv is missing) | 1 | 2 min; fetch_vix.py reads one NSE file per trading day (network) | not re-run (cached) |
+| 16 | `vix_data` | India VIX history (downloaded only if data/vix/india_vix.csv is missing) | 1 | 2 min; scripts/fetch_vix.py reads one NSE file per trading day (network) | not re-run (cached) |
 | 17 | `vix` | Model-implied 30-day volatility against India VIX | 9 | <1 min; measured: 2.5 s (re-run in this session; CSVs and figures byte-identical) | 2.5 s |
 | 18 | `svi` | Raw-SVI reference per expiry against the walk-forward Double Heston fits (118 sampled test days) | 8 | 1 min; measured: 55 s with 2 workers (re-run in this session; outputs identical, the .csv.gz only differs in its gzip timestamp) | 55.2 s |
 | 19 | `stats` | Paired Wilcoxon and Diebold-Mariano tests on the test period | 2 | <1 min; measured: 0.7 s (re-run in this session; outputs byte-identical) | 0.7 s |
-| 20 | `wing_benchmark` | Second model-free benchmark (linear wings) and the split inside / outside yesterday's quoted strike range (exp_wing_benchmark.py; added after the independent verification) | 2 | <1 min; measured: 1.2 s (rerun reproduced summary.csv and per_day.csv byte for byte); allow up to a minute on a cold cache | 1.2 s |
-| 21 | `forecast_variants` | The seven forecast variants of hybrids.py (mean reversion, leverage, ...) scored on the test period (exp_variants_table.py) | 2 | <1 min; measured: 2.4 s (no refitting) | 2.4 s |
+| 20 | `wing_benchmark` | Second model-free benchmark (linear wings) and the split inside / outside yesterday's quoted strike range (scripts/exp_wing_benchmark.py; added after the independent verification) | 2 | <1 min; measured: 1.2 s (rerun reproduced summary.csv and per_day.csv byte for byte); allow up to a minute on a cold cache | 1.2 s |
+| 21 | `forecast_variants` | The seven forecast variants of scripts/hybrids.py (mean reversion, leverage, ...) scored on the test period (scripts/exp_variants_table.py) | 2 | <1 min; measured: 2.4 s (no refitting) | 2.4 s |
 | 22 | `daily_fits` | Independent same-day fits of four models on the paired sample (prerequisite of the C2 experiments) | 1 | 20 min; cache file times: C2 queue started 12:17, daily_fits_v1.pkl written 12:30 (3 workers, machine shared with other jobs); the script uses 3 workers | not re-run (cached) |
 | 23 | `attribution` | DH1 to DH2.0 step-by-step attribution waterfall | 5 | 1.7 h; cache file times: about 1.5 h for the steps 0-2 fits (3 workers, shared machine); needs the old research repository's nifty_comparison_detail.csv for the replication table | not re-run (cached) |
 | 24 | `crosssection` | Cross-sectional out-of-sample tests (random 80/20 split and maturity split) | 5 | 4.7 h; cache file times: about 4.7 h (3 workers, shared machine, upper bound) | not re-run (cached) |
@@ -73,8 +73,8 @@ estimates, labelled as such. "Measured here" is the real elapsed time of the sta
 | 32 | `figures` | Presentation figures (300 dpi PNG and PDF): new summary / comparison / smile / pricer figures and re-exports of the work packages' figures, with INDEX.md | 70 | <1 min; measured: 5.7 s for 34 figures (png + pdf) | 5.6 s |
 | 33 | `report` | Plain-numbers report (results/report.md), every number from results/metrics.json's sources | 1 | <1 min; measured: 0.2 s | 0.2 s |
 | 34 | `ablation_runs` *(optional)* | Robustness reruns of the jump model (windows, refit schedules, priors, memory priors): the saved runs behind the robustness table | 11 | 27.5 h; about 1 h each with 8-9 workers (queue1/queue4.sh), 11 runs; about 2.5x with 2 workers (extrapolated) | not re-run (cached) |
-| 35 | `comparison_note` *(optional)* | Regenerate COMPARISON_1.0_vs_2.0.md and outputs/comparison.json (update_comparison.py; overwrites the note) | 1 | 3 min; seconds to minutes (estimate) | not re-run (cached) |
-| 36 | `legacy_figures` *(optional)* | The five original figures of make_figures.py (outputs/figures); superseded by the numbered figures | 1 | 2 min; seconds (estimate) | not re-run (cached) |
+| 35 | `comparison_note` *(optional)* | Regenerate docs/COMPARISON_1.0_vs_2.0.md and outputs/comparison.json (scripts/update_comparison.py; overwrites the note) | 1 | 3 min; seconds to minutes (estimate) | not re-run (cached) |
+| 36 | `legacy_figures` *(optional)* | The five original figures of scripts/make_figures.py (outputs/figures); superseded by the numbered figures | 1 | 2 min; seconds (estimate) | not re-run (cached) |
 
 Quick-mode stages:
 
@@ -90,7 +90,7 @@ Quick-mode stages:
 | 8 | `q_report` | Quick report (same layout as results/report.md), metrics and figure, all marked demo-scale | 1.7 s |
 
 `ablation_runs`, `comparison_note` and `legacy_figures` are optional: they run only when named in `--stages`. `ablation_runs` regenerates the eleven robustness reruns of the jump model; the frozen-refit run
-(`slowrefit`, a fixed bug), the wide-bounds run (`wb`) and the jump-rate-as-state run (`dhjs`) are not regenerated by it. `comparison_note` rewrites `COMPARISON_1.0_vs_2.0.md`.
+(`slowrefit`, a fixed bug), the wide-bounds run (`wb`) and the jump-rate-as-state run (`dhjs`) are not regenerated by it. `comparison_note` rewrites `docs/COMPARISON_1.0_vs_2.0.md`.
 
 ## What is cached (and where)
 
@@ -105,7 +105,7 @@ Quick-mode stages:
 | India VIX | `data/vix/india_vix.csv` | small |
 
 The C2 scripts (`exp_*.py`) resume from their caches; `--force` on those stages reruns the script (and rewrites the README it generates), it does not delete the cache. They fix 3 worker processes in
-`c2_common.py` (`execution.workers_c2`); they were not edited.
+`scripts/c2_common.py` (`execution.workers_c2`); they were not edited.
 
 ## Measured in this session
 
@@ -131,12 +131,12 @@ filled. Numbers that the READMEs quote but that no result file carries (compute 
 
 * `python -m pytest -q` is the fast suite (`pytest.ini` has `addopts = -m "not slow"`); run the 14 long tests with `python -m pytest -m slow`.
 * Five tests in `tests/test_pinn.py` need `data/results/walk_dh_main.pkl` (not in git); without it they are skipped, not run.
-* `run_walk.py` called directly defaults to `--chunks 18`; the shipped results used 12 (configs/nifty.yaml), which `run_all` passes. Results depend on the chunking, so call the walk-forwards through `run_all` or pass `--chunks 12`.
+* `scripts/run_walk.py` called directly defaults to `--chunks 18`; the shipped results used 12 (configs/nifty.yaml), which `run_all` passes. Results depend on the chunking, so call the walk-forwards through `run_all` or pass `--chunks 12`.
 * Every `run_all` run rewrites the tracked files in `results/run_logs/` (cosmetic).
 
 ## Limits
 
 * Estimates for stages that were not rerun are recorded times, scaled for 2 workers where the recorded run used more; the C2 timings come from cache file times on a machine shared with other jobs and are upper bounds.
 * `pinn_validation` and `pricer_validation` rewrite result files containing timings (`speed.csv`, `timing.json`); rerun them only if new timings are wanted.
-* The old research repository's `nifty_comparison_detail.csv` is needed by `attribution` for its replication table (path in `exp_attribution.py`); the cached results do not need it.
+* The old research repository's `nifty_comparison_detail.csv` is needed by `attribution` for its replication table (path in `scripts/exp_attribution.py`); the cached results do not need it.
 * A forced rerun of a C2 stage rewrites that package's README from its own template.

@@ -1,5 +1,5 @@
 # F1: the 118-day experiments rerun on all 1,174 test-period days (finished 14 Oct 2026, 01:25)
-Method, objectives, starts, seeds and budgets are the originals' (see `fs_common.py`); only the day sample changed (every 10th day -> all days, in a fixed seeded order stratified by year). Per-task READMEs: `daily_fits/`, `pinn_calib/`, `attribution/`, `buckets/`, `crosssection/`, `identifiability/`; every table shows the full sample beside the 118-day sample.
+Method, objectives, starts, seeds and budgets are the originals' (see `scripts/fs_common.py`); only the day sample changed (every 10th day -> all days, in a fixed seeded order stratified by year). Per-task READMEs: `daily_fits/`, `pinn_calib/`, `attribution/`, `buckets/`, `crosssection/`, `identifiability/`; every table shows the full sample beside the 118-day sample.
 
 **Headline: every conclusion of the 118-day runs holds on all 1,174 days, and the intervals are 2-3 times narrower.**
 | Test | All 1,174 days | 118-day sample |

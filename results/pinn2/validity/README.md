@@ -1,6 +1,6 @@
 # Validity map: where to trust the surrogate and where to use the exact pricer (11 Oct 2026, exploratory, evaluation only)
 
-Script `exp_validity.py` (log `logs/validity.log`). Models: the 200,000-step differential ANN (3-seed ensemble) and the 200,000-step hybrid with EMA (**only 2 seeds so far**; seed 2 was still training, so rerun to add it).
+Script `scripts/exp_validity.py` (log `logs/validity.log`). Models: the 200,000-step differential ANN (3-seed ensemble) and the 200,000-step hybrid with EMA (**only 2 seeds so far**; seed 2 was still training, so rerun to add it).
 Two NEW synthetic sets with exact labels from the project pricer (never used for training or selection):
 * **S (sigma2 sweep):** sigma2 log-uniform 0.3 to 4.0, everything else inside the training box (3,000 parameter sets x 8 strikes).
 * **W (wide):** sigma2 0.3 to 4.0, sigma1 0.03 to 3.0, rho1 -0.98 to 0.90, rho2 -0.98 to 0.50, the rest as in the box (4,000 x 8). Only 4% of W is inside the box.

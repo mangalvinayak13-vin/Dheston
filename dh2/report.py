@@ -2,7 +2,7 @@
 
 Three jobs, all reading files that other stages wrote (nothing here is typed in):
 
-1. build_forecast_tables(): the model-comparison table with the paired block-bootstrap intervals of final_table.py's logic, per-day scores,
+1. build_forecast_tables(): the model-comparison table with the paired block-bootstrap intervals of scripts/final_table.py's logic, per-day scores,
    per-year means and the robustness table over every saved run  ->  results/tables/forecast_*.csv, robustness_runs.csv
 2. build_metrics(): results/metrics.json. Every number is READ from a result file (CSV column or JSON key) or DERIVED from such cells by an
    arithmetic rule written next to it; each record carries its source file and the exact column / key (or the rule). A missing file, column,
@@ -67,7 +67,7 @@ def _load_pkl(path: Path):
 
 
 def build_forecast_tables(cfg: dict, root: Path = ROOT, out_dir: Path | None = None) -> dict:
-    """Model comparison on the test period exactly as final_table.py does it, plus per-day scores, per-year means and the robustness table.
+    """Model comparison on the test period exactly as scripts/final_table.py does it, plus per-day scores, per-year means and the robustness table.
 
     final_table logic: days = intersection over the headline runs; dev = origin day < 2022-01-01, test = origin day >= 2022-01-01; the
     benchmarks are yesterday's smile and the time-scaled smile; a model's difference is against the benchmark with the lower TEST mean,
@@ -75,6 +75,7 @@ def build_forecast_tables(cfg: dict, root: Path = ROOT, out_dir: Path | None = N
     from . import evalpairs as EP
     from .data import load_all
     sys.path.insert(0, str(root))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))  # the driver scripts live in scripts/
     from tournament import boot
 
     out_dir = Path(out_dir) if out_dir else root / cfg["paths"]["tables"]
@@ -128,7 +129,7 @@ def build_forecast_tables(cfg: dict, root: Path = ROOT, out_dir: Path | None = N
         daily[key] = np.round(sc, 6)
     daily.to_csv(out_dir / "forecast_daily_rmse.csv", index=False)
 
-    # robustness: every saved run of the walk-forward (ablations included), as update_comparison.py's "every saved run" table
+    # robustness: every saved run of the walk-forward (ablations included), as scripts/update_comparison.py's "every saved run" table
     rob = []
     for f in sorted(res.glob("hyb_*.pkl")):
         name = f.stem[4:]
@@ -151,7 +152,7 @@ _FT_LINE = re.compile(r"^(\S+)\s+(carry_res|carry)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)
 
 
 def parse_final_table(text: str) -> dict:
-    """{(run, variant): (dev, test, diff, lo, hi)} from the printout of final_table.py."""
+    """{(run, variant): (dev, test, diff, lo, hi)} from the printout of scripts/final_table.py."""
     out = {}
     for line in text.splitlines():
         m = _FT_LINE.match(line)
@@ -161,11 +162,11 @@ def parse_final_table(text: str) -> dict:
 
 
 def crosscheck_final_table(models: pd.DataFrame, text: str, tol: float = 6e-4) -> list[str]:
-    """Compare results/tables/forecast_scores.csv with the printout of the existing final_table.py (rounded to 3 decimals there).
+    """Compare results/tables/forecast_scores.csv with the printout of the existing scripts/final_table.py (rounded to 3 decimals there).
     Returns the list of disagreements (empty = the table reproduces the existing script's numbers)."""
     ft = parse_final_table(text)
     if not ft:
-        return ["could not parse any model row from the final_table.py printout"]
+        return ["could not parse any model row from the scripts/final_table.py printout"]
     bad = []
     for (run, var), vals in ft.items():
         r = models[(models.run == run) & (models.variant == var)]
@@ -176,7 +177,7 @@ def crosscheck_final_table(models: pd.DataFrame, text: str, tol: float = 6e-4) -
         mine = (r.dev_mean, r.test_mean, r.diff_vs_best_benchmark, r.diff_ci_lo, r.diff_ci_hi)
         for nm, a, b in zip(("dev", "test", "diff", "lo", "hi"), mine, vals):
             if abs(a - b) > tol:
-                bad.append(f"{run} {var} {nm}: table {a:.4f} vs final_table.py {b:.3f}")
+                bad.append(f"{run} {var} {nm}: table {a:.4f} vs scripts/final_table.py {b:.3f}")
     return bad
 
 
@@ -420,7 +421,7 @@ RUN_LABEL = {"dhj_main": "jump model", "dh_main": "diffusion Double Heston", "he
 
 
 def collect_benchmark_check(m: Metrics, cfg):
-    """results/benchmark_check (exp_wing_benchmark.py): the edge-value and the linear-wing benchmark against the jump model + misfit, inside and outside yesterday's quoted range."""
+    """results/benchmark_check (scripts/exp_wing_benchmark.py): the edge-value and the linear-wing benchmark against the jump model + misfit, inside and outside yesterday's quoted range."""
     f, d = f"{BC}/summary.csv", f"{BC}/per_day.csv"
     for q, _ in BC_PARTS:
         for k, comp in BC_CMP.items():
@@ -449,7 +450,7 @@ def collect_benchmark_check(m: Metrics, cfg):
 
 
 def collect_variants(m: Metrics, cfg):
-    """results/tables/forecast_variants.csv (exp_variants_table.py): the seven forecast variants of hybrids.py on the test period."""
+    """results/tables/forecast_variants.csv (scripts/exp_variants_table.py): the seven forecast variants of scripts/hybrids.py on the test period."""
     f = f"{T}/forecast_variants.csv"
     base_cols = [("dev_mean", "vol points"), ("test_mean", "vol points"), ("test_mean_ci_lo", "vol points"), ("test_mean_ci_hi", "vol points"),
                  ("diff_vs_time_scaled_smile", "vol points"), ("diff_scaled_ci_lo", "vol points"), ("diff_scaled_ci_hi", "vol points")]
@@ -876,7 +877,7 @@ def build_tables(m: Metrics, cfg: dict) -> list[Table]:
                       pd.DataFrame(rows), {"Dev": "{:.3f}", "Test": "{:.3f}", "Diff vs best benchmark": "{:+.3f}"},
                       [f"Dev = {sp['development']['start'].year}-{sp['development']['end'].year}, Test = {sp['test']['start'].year} onward; test days: {v('forecast.smile.n_test_days')}, development days: "
                        f"{v('forecast.smile.n_dev_days')}. Difference is against the best benchmark on the test period ({LABELS[nb]}); negative = better. "
-                       "Intervals: 95% moving-block bootstrap (dh2.report, final_table.py logic)."],
+                       "Intervals: 95% moving-block bootstrap (dh2.report, scripts/final_table.py logic)."],
                       ci=[("95% interval of the test mean", "Test lo", "Test hi", 3, False), ("95% interval of the difference", "Diff lo", "Diff hi", 3, True)]))
 
     # 2 stats
@@ -1062,7 +1063,7 @@ def build_tables(m: Metrics, cfg: dict) -> list[Table]:
                        "The linear-wing benchmark was added after the independent verification; only this one variant was tried (results/benchmark_check/README.md)."],
                       ci=[("95% interval (vs edge-value)", "Edge lo", "Edge hi", 3, True), ("95% interval (vs linear-wing)", "Linear lo", "Linear hi", 3, True)]))
 
-    # 17 the forecast variants of hybrids.py
+    # 17 the forecast variants of scripts/hybrids.py
     rows = []
     heads = cfg["forecasts"]["headline_runs"]
     for run in heads:
@@ -1076,9 +1077,9 @@ def build_tables(m: Metrics, cfg: dict) -> list[Table]:
                          "Test minus that forecast": v(f"{k}.diff_vs_baseline") if has else np.nan, "Diff lo": v(f"{k}.diff_baseline_ci_lo") if has else np.nan,
                          "Diff hi": v(f"{k}.diff_baseline_ci_hi") if has else np.nan,
                          "Days better": v(f"{k}.share_test_days_better_than_baseline") if has else np.nan})
-    tabs.append(Table("forecast_variants_summary", "The forecast variants of hybrids.py on the test period (mean next-day error, vol points); the jump model is the headline model", pd.DataFrame(rows),
+    tabs.append(Table("forecast_variants_summary", "The forecast variants of scripts/hybrids.py on the test period (mean next-day error, vol points); the jump model is the headline model", pd.DataFrame(rows),
                       {"Dev": "{:.3f}", "Test": "{:.3f}", "Test minus that forecast": "{:+.3f}", "Days better": "{:.0%}"},
-                      ["Negative difference = the forecast in the row is better than the one it is compared with. Source: results/tables/forecast_variants.csv (exp_variants_table.py); the full table "
+                      ["Negative difference = the forecast in the row is better than the one it is compared with. Source: results/tables/forecast_variants.csv (scripts/exp_variants_table.py); the full table "
                        "with the difference to the time-scaled smile is results/tables/forecast_variants.md."],
                       ci=[("95% interval of the difference", "Diff lo", "Diff hi", 3, True)]))
     if [t.name for t in tabs] != TABLE_NAMES:
@@ -1145,7 +1146,7 @@ def render_report(m: Metrics, cfg: dict, tables: list[Table], figures_dir: str =
          f"{v('benchmark_check.outside.model_vs_edge.mean_a'):.3f}).", "",
          to_markdown(T_["benchmark_check"]), figs(["wing"]), "",
          "## 13. Forecast variants: what the model's own dynamics add", "",
-         "hybrids.py stores seven forecasts per model; the main tables show two (model with today's state, and plus yesterday's misfit). For the jump model, the model's own one-day mean reversion changes the "
+         "scripts/hybrids.py stores seven forecasts per model; the main tables show two (model with today's state, and plus yesterday's misfit). For the jump model, the model's own one-day mean reversion changes the "
          f"error by {v('variants.dhj_main.revert.diff_vs_baseline'):+.3f} {_ci(v('variants.dhj_main.revert.diff_baseline_ci_lo'), v('variants.dhj_main.revert.diff_baseline_ci_hi'), 3, True)}, "
          f"the leverage update by {v('variants.dhj_main.lev.diff_vs_baseline'):+.3f}, leverage plus misfit is {v('variants.dhj_main.lev_res.diff_vs_baseline'):+.3f} worse than the misfit alone, and "
          f"yesterday's smile plus the model-implied change is {v('variants.dhj_main.smile_lev.diff_vs_baseline'):+.3f} worse than yesterday's smile. The forecasting value of the model is its "

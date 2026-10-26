@@ -1,6 +1,6 @@
 # Cross-sectional out-of-sample test
 
-Sample: every 10th trading day of the test period (2022-01-01 onward), 118 days. Independent per-day fits with exactly `dh2.calib.fit_day` (4 starts, soft-L1 vega-weighted IV objective, 14 quotes per expiry), on a training subset only; scored on held-out quotes, implied-vol RMSE in vol points. Starting vectors are built from the training quotes only. Numbers come from `exp_crosssection.py`; nothing is hand-edited.
+Sample: every 10th trading day of the test period (2022-01-01 onward), 118 days. Independent per-day fits with exactly `dh2.calib.fit_day` (4 starts, soft-L1 vega-weighted IV objective, 14 quotes per expiry), on a training subset only; scored on held-out quotes, implied-vol RMSE in vol points. Starting vectors are built from the training quotes only. Numbers come from `scripts/exp_crosssection.py`; nothing is hand-edited.
 
 ## Headline (tables: `results/crosssection/summary.csv`, `pairs.csv`; per-day scores `per_day.csv`; figure `crosssection.png`)
 
@@ -65,4 +65,4 @@ The maturity split needs at least two training expiries and ten held-out quotes;
 
 ## Files
 
-`results/crosssection/summary.csv`, `pairs.csv`, `per_day.csv`, `per_split.csv` (every day, split and model), `crosssection.png` (300 dpi); code `exp_crosssection.py` with `c2_common.py`.
+`results/crosssection/summary.csv`, `pairs.csv`, `per_day.csv`, `per_split.csv` (every day, split and model), `crosssection.png` (300 dpi); code `scripts/exp_crosssection.py` with `scripts/c2_common.py`.

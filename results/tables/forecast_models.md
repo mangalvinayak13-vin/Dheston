@@ -11,4 +11,4 @@
 | jump model | model | 1.734 | 1.201 | [1.053, 1.372] | -0.035 | [-0.095, +0.028] |
 | jump model + misfit | model | 1.317 | 1.034 | [0.915, 1.171] | -0.202 | [-0.227, -0.181] |
 
-*Dev = 2016-2021, Test = 2022 onward; test days: 1173, development days: 1256. Difference is against the best benchmark on the test period (time-scaled smile); negative = better. Intervals: 95% moving-block bootstrap (dh2.report, final_table.py logic).*
+*Dev = 2016-2021, Test = 2022 onward; test days: 1173, development days: 1256. Difference is against the best benchmark on the test period (time-scaled smile); negative = better. Intervals: 95% moving-block bootstrap (dh2.report, scripts/final_table.py logic).*

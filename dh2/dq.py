@@ -314,7 +314,7 @@ crash low) that is not one of the ten. `data_quality_sample_days.csv` has every 
 - The out-of-the-money split uses each expiry's parity forward, so it comes after the expiry tests; the brief's list order differs from the
   code order only in presentation.
 - No-arbitrage violations are measured separately (`dh2/noarb.py`, `noarb_by_year.csv`, `noarb_sensitivity.csv`); the dataset is not filtered for them
-  (DECISIONS.md, decision 4).
+  (docs/DECISIONS.md, decision 4).
 """
     path.write_text(txt)
 

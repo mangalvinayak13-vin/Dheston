@@ -1,6 +1,6 @@
 # Full-sample run: cross-sectional out-of-sample tests
 
-Generated 2026-10-14 01:15 by `fs_report.py`. **COMPLETE: all 1,174 test-period days done**.
+Generated 2026-10-14 01:15 by `scripts/fs_report.py`. **COMPLETE: all 1,174 test-period days done**.
 
 Days are processed in a fixed seeded order stratified by year (`results/full_sample/order.csv`), so the days done form a random sample of the test period at every stage; numbers below use the finished days only. Method choices (objectives, starts, seeds, budgets) are identical to the 118-day run, which used every 10th test-period day (a subset of these days); `d118_` columns are the existing 118-day results, `full_` columns are this run.
 

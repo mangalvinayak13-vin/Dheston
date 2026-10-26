@@ -1,4 +1,4 @@
-**Forecast variants of hybrids.py on the test period (mean next-day implied-volatility error, vol points, lower is better)**
+**Forecast variants of scripts/hybrids.py on the test period (mean next-day implied-volatility error, vol points, lower is better)**
 
 | Model | Forecast | Dev | Test | Compared with | Test minus that forecast [95% interval] | Days better | Test minus time-scaled smile [95% interval] |
 |---|---|---|---|---|---|---|---|
@@ -24,4 +24,4 @@
 | single Heston | model + leverage update + yesterday's misfit | 1.774 | 1.382 | model + yesterday's misfit (headline forecast) | -0.034 [-0.072, +0.003] | 48% | +0.146 [+0.100, +0.194] |
 | single Heston | yesterday's smile + model-implied change | 1.877 | 1.435 | yesterday's smile (no model) | -0.032 [-0.068, +0.005] | 49% | +0.200 [+0.154, +0.246] |
 
-*Test = origin days from 2022-01-01 (1173 days), Dev = before (1256 days); days are the intersection of the three headline runs, as in final_table.py. The time-scaled smile (no model) scores 1.236 on the test days. Intervals: 95% moving-block bootstrap (blocks of 20 days, 2,000 resamples). A negative difference means the forecast in that row is better than the one it is compared with. Nothing is refitted: the numbers are read from data/results/hyb_<run>.pkl and scored with dh2/evalpairs.py. Written by exp_variants_table.py.*
+*Test = origin days from 2022-01-01 (1173 days), Dev = before (1256 days); days are the intersection of the three headline runs, as in scripts/final_table.py. The time-scaled smile (no model) scores 1.236 on the test days. Intervals: 95% moving-block bootstrap (blocks of 20 days, 2,000 resamples). A negative difference means the forecast in that row is better than the one it is compared with. Nothing is refitted: the numbers are read from data/results/hyb_<run>.pkl and scored with dh2/evalpairs.py. Written by scripts/exp_variants_table.py.*

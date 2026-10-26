@@ -1,6 +1,6 @@
 # F2 part 2: a fairer exact-calibration baseline (32 starts instead of 4)
 
-Script: `exp_baseline_starts.py` (`run`, then `report`). 118 paired days, same objective, bounds, thinning, soft-L1 loss and max_nfev (120) as `dh2.calib.fit_day`; seed = the day's index.
+Script: `scripts/exp_baseline_starts.py` (`run`, then `report`). 118 paired days, same objective, bounds, thinning, soft-L1 loss and max_nfev (120) as `dh2.calib.fit_day`; seed = the day's index.
 The first 4 of the 32 random starts ARE the 4-start baseline's starts, so the 32-start cost can never exceed the 4-start cost, and best-of-4/8/16/32 is read off one run.
 The accelerated (PINN) method was NOT rerun; its frozen results are read from `results/pinn_calib/per_day.csv`.
 

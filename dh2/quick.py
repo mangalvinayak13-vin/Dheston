@@ -6,7 +6,7 @@ Everything is written to results_quick/ and nothing in results/ is touched. Ever
 Steps (one function each, called by the stages q_*):
   q_data      the real surfaces of the window (cached surfaces, no download)
   q_walk      a mini walk-forward of Heston, Double Heston and the jump model: dh2/../run_walk.py's own `worker`, small window / refit / budgets (configs/nifty.yaml: quick)
-  q_forecast  the forecast variants of hybrids.py on those fits, scored against yesterday's smile and the time-scaled smile, with paired block-bootstrap intervals
+  q_forecast  the forecast variants of scripts/hybrids.py on those fits, scored against yesterday's smile and the time-scaled smile, with paired block-bootstrap intervals
               and, for reference, the shipped full-run score of the same forecasts on the same days
   q_pricer    the project pricer against the independent COS pricer (and Lewis on a thin subset) on the real chains of 3 days, at the mini calibrations
   q_pinn      the shipped PINN surrogates (results/pinn/checkpoints) against the exact pricer on the same 3 real days
@@ -63,6 +63,7 @@ def _walk_job(root: str, model: str, S, lo: int, hi: int, qc: dict, j: int):
     import sys as _sys
     if root not in _sys.path:
         _sys.path.insert(0, root)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))  # the driver scripts live in scripts/
     import run_walk
     t0 = time.time()
     out = run_walk.worker(model, S, lo, hi, qc["window"], qc["refit"], 0.0, qc["nfev_cold"], qc["nfev_warm"], qc["seed_base"] + j, qc["per_expiry"], qc["burn"], None, None)
@@ -73,6 +74,7 @@ def _hyb_job(root: str, model: str, S, recs):
     import sys as _sys
     if root not in _sys.path:
         _sys.path.insert(0, root)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))  # the driver scripts live in scripts/
     import hybrids
     return hybrids.chunk(model, S, recs)
 
@@ -119,6 +121,7 @@ def q_forecast(cfg, root=ROOT, workers=2):
     from . import evalpairs as EP
     from .data import load_all
     sys.path.insert(0, str(root))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))  # the driver scripts live in scripts/
     from tournament import boot
     S = _surfaces(cfg)
     qc = cfg["quick"]

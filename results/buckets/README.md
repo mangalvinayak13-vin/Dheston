@@ -1,6 +1,6 @@
 # Per-bucket in-sample implied-vol RMSE
 
-118 sample days (every 10th test-period trading day, 2022-01-03 to 2026-09-30); all quotes of each day. Bucket value = RMSE (vol points) over the quotes of the bucket pooled over days; cells with fewer than 40 quotes are greyed. Numbers come from `exp_buckets.py`.
+118 sample days (every 10th test-period trading day, 2022-01-03 to 2026-09-30); all quotes of each day. Bucket value = RMSE (vol points) over the quotes of the bucket pooled over days; cells with fewer than 40 quotes are greyed. Numbers come from `scripts/exp_buckets.py`.
 
 Same-day independent fits (bs, heston, dh, dhj) use the `dh2.calib.fit_day` objective with 4 starts. 'DH2.0' rows are the saved walk-forward state fits (`walk_dh_main.pkl`, `walk_dhj_main.pkl`): structural parameters shared over a 40-day window, only the two variance levels fitted on the day; their quote-level errors are recomputed through `dh2.models` and agree with the stored per-day RMSE.
 
@@ -101,5 +101,5 @@ Same-day independent fits (bs, heston, dh, dhj) use the `dh2.calib.fit_day` obje
 
 ## Files
 
-`results/buckets/bucket_rmse.csv` (every cell: n, RMSE, bias, mean absolute error), `bucket_summary.csv` (pooled RMSE), `heatmaps_rmse.png` and `heatmaps_counts.png` (300 dpi); code `exp_buckets.py` with `c2_common.py`; fits from `results/_cache/daily_fits_v1.pkl` and `data/results/walk_dh_main.pkl`, `walk_dhj_main.pkl`.
+`results/buckets/bucket_rmse.csv` (every cell: n, RMSE, bias, mean absolute error), `bucket_summary.csv` (pooled RMSE), `heatmaps_rmse.png` and `heatmaps_counts.png` (300 dpi); code `scripts/exp_buckets.py` with `scripts/c2_common.py`; fits from `results/_cache/daily_fits_v1.pkl` and `data/results/walk_dh_main.pkl`, `walk_dhj_main.pkl`.
 

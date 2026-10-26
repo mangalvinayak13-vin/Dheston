@@ -42,7 +42,7 @@ split:                                           # fixed before any result was s
   development: {start: 2016-01-01, end: 2021-12-31}
   test: {start: 2022-01-01, end: null}           # open ended: 2022-01-01 to the last day
 
-walk_forward:                                    # run_walk.py settings of the shipped "main" runs
+walk_forward:                                    # scripts/run_walk.py settings of the shipped "main" runs
   tag: main
   models: [dh, dhj, heston]                      # headline runs: diffusion Double Heston, jump model, single Heston
   window: 40                                     # trailing days over which the slow (structural) parameters are fitted
@@ -53,7 +53,7 @@ walk_forward:                                    # run_walk.py settings of the s
   nfev_warm: 12
   prior: 0.0
   chunks: 12                                     # results depend on the chunking (burn-in, seeds), not on the number of workers
-  seed_base: 7                                   # chunk j uses seed 7 + j (run_walk.py)
+  seed_base: 7                                   # chunk j uses seed 7 + j (scripts/run_walk.py)
   bounds:                                        # dh2/calib.py::BOUNDS, (lo, hi) per model, internal parameter order (kappa2 = kappa1 + dk)
     bs:
       lo: [0.02]
@@ -69,7 +69,7 @@ walk_forward:                                    # run_walk.py settings of the s
       hi: [0.30, 4.0, 0.25, 1.5, 0.98, 0.30, 15.0, 0.25, 2.0, 0.98, 8.0, 0.10, 0.25]
 
 forecasts:
-  variants: [smile, carry, revert, lev, carry_res, lev_res, smile_lev]    # hybrids.py
+  variants: [smile, carry, revert, lev, carry_res, lev_res, smile_lev]    # scripts/hybrids.py
   benchmarks: [smile, smile_scaled]              # the two model-free forecasts every model must beat
   headline_runs: [dhj_main, dh_main, heston_main]
   report_variants: [carry, carry_res]            # pure model forecast; forecast + yesterday's misfit
@@ -84,7 +84,7 @@ evaluation:
     rule: "paired-sample days ranked by the market's own 30-day at-the-money volatility; the days at these percentiles"
     percentiles: [10, 50, 90]
 
-trading:                                         # trade_test.py / trade_robust.py / trade_matched.py on the jump model
+trading:                                         # scripts/trade_test.py / scripts/trade_robust.py / scripts/trade_matched.py on the jump model
   model: dhj
   tag: main
   top: 5
@@ -112,7 +112,7 @@ pinn:
   validation_stages: [sets, metrics, greeks, arb, speed, pde, domain, figures]
   retrain: false                                 # true only through --retrain-pinn; trains the MISSING checkpoints (about 48 GPU minutes in all)
 
-pinn_calibration:                                # exp_pinn_calib.py design | test | report (frozen design in results/pinn_calib/frozen_config.json)
+pinn_calibration:                                # scripts/exp_pinn_calib.py design | test | report (frozen design in results/pinn_calib/frozen_config.json)
   design_days_rule: every 25th development day
   test_days: paired_sample
 
@@ -132,7 +132,7 @@ ablations:                                       # optional stage "ablation_runs
 execution:
   workers: 2                                     # worker processes for every stage that can use them
   max_workers: 2                                 # --workers can lower but not exceed this
-  workers_c2: 3                                  # the shipped C2 scripts (exp_*.py) fix 3 workers in c2_common.py; they are not edited
+  workers_c2: 3                                  # the shipped C2 scripts (exp_*.py) fix 3 workers in scripts/c2_common.py; they are not edited
   confirm_over_minutes: 30                       # a stage estimated above this (or needing the network) asks for confirmation (--yes to skip)
   quiet_subprocess: true                         # stage output goes to results/run_logs/<stage>.log; the tail is shown on failure
 

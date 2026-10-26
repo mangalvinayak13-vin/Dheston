@@ -47,12 +47,12 @@ def test_config_missing_key_stops_with_a_clear_message(tmp_path):
 
 
 def test_config_equals_the_defaults_and_constants_in_the_code(cfg):
-    src = (ROOT / "run_walk.py").read_text()
+    src = (ROOT / "scripts/run_walk.py").read_text()
     w = cfg["walk_forward"]
     for flag, key in (("--window", "window"), ("--refit", "refit"), ("--burn", "burn"), ("--per-expiry", "per_expiry"), ("--nfev-cold", "nfev_cold"), ("--nfev-warm", "nfev_warm"), ("--prior", "prior")):
         m = re.search(rf'add_argument\("{flag}"[^)]*default=([0-9.]+)', src)
         assert m, flag
-        assert float(m.group(1)) == float(w[key]), f"{flag}: run_walk.py default {m.group(1)} vs config {w[key]}"
+        assert float(m.group(1)) == float(w[key]), f"{flag}: scripts/run_walk.py default {m.group(1)} vs config {w[key]}"
     m = re.search(r"run_walk\.py --model dhj --tag main --workers \d+ --chunks (\d+) --burn (\d+)", (ROOT / "README.md").read_text())
     if m:                                                                               # the command that produced the shipped results, as documented in the README
         assert int(m.group(1)) == w["chunks"] and int(m.group(2)) == w["burn"]
@@ -398,7 +398,7 @@ def test_collector_refuses_a_missing_benchmark_check(cfg, tmp_path):
         RP.collect_variants(RP.Metrics(tmp_path), cfg)
 
 
-# ------------------------------------------------------------------ tables and the cross-check of final_table.py
+# ------------------------------------------------------------------ tables and the cross-check of scripts/final_table.py
 def test_tables_are_written_as_csv_markdown_and_latex_booktabs(tmp_path):
     df = pd.DataFrame({"Forecast": ["a_b", "c%"], "Test": [1.23456, 2.0], "lo": [1.0, 1.5], "hi": [1.5, 2.5], "n": [10, 2000]})
     tb = RP.Table("demo", "A caption with 5% and an underscore_here", df, {"Test": "{:.2f}"}, ["a note"], ci=[("95% interval", "lo", "hi", 2, False)])

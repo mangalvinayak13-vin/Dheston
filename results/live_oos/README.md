@@ -1,5 +1,5 @@
 # Live out-of-sample check on recorded Upstox chains (14 Oct 2026; EARLY LIVE RESULTS, SMALL SAMPLE; protocol written first in PREREG.md)
-Data: 11 NIFTY snapshots recorded by the cloud recorder on Mon 12 Oct 2026, 11:36-14:35 IST (one expiry, 27 Oct, 41 strikes, about 22,400). These did not exist when the model was chosen. Script `exp_live_oos.py`; per-snapshot table `per_snapshot.csv`, numbers `summary.json`.
+Data: 11 NIFTY snapshots recorded by the cloud recorder on Mon 12 Oct 2026, 11:36-14:35 IST (one expiry, 27 Oct, 41 strikes, about 22,400). These did not exist when the model was chosen. Script `scripts/exp_live_oos.py`; per-snapshot table `per_snapshot.csv`, numbers `summary.json`.
 Method (see PREREG.md): structure frozen at the last daily fit (6 Oct 2026, 6 days older than the data; inside the training box, sigma2 = 2.0 which is the calibrator's bound); only the two volatility states refit on each live snapshot, once with the exact pricer and once with the final surrogate (hybrid, 400,000 steps, EMA, 3-seed ensemble).
 | Result (mean over 11 snapshots) | Value |
 |---|---|

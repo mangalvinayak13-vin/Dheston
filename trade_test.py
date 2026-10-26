@@ -138,12 +138,13 @@ def evaluate(df, signal, hedged, thr, cost, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="dhj"); ap.add_argument("--tag", default="main"); ap.add_argument("--top", type=int, default=5)
+    ap.add_argument("--suffix", default="", help="appended to the output file names only (e.g. _top20), so a variant does not overwrite the shipped results")
     ap.add_argument("--lag", type=int, default=0, choices=[0, 1], help="1 = enter at the close one day after the signal (bid-ask bounce check)")
     a = ap.parse_args()
     S = load_all()
     byday = {s.day: i for i, s in enumerate(S)}
     W = {r["day"]: r for r in pickle.load(open(RES / f"walk_{a.model}_{a.tag}.pkl", "rb"))}
-    sfx = f"{a.model}_{a.tag}" + ("_lag1" if a.lag else "")
+    sfx = f"{a.model}_{a.tag}{a.suffix}" + ("_lag1" if a.lag else "")
     rows = []
     prog = HERE / "logs" / "progress"
     prog.mkdir(parents=True, exist_ok=True)

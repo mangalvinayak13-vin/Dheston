@@ -41,7 +41,16 @@ SPLIT = date(2022, 1, 1)
 OUT = Path(os.environ.get("PINNCAL_OUT", ROOT / "results" / "pinn_calib"))       # PINNCAL_OUT / PINNCAL_NDAYS: smoke tests in a scratch folder
 CACHE = OUT / "_cache"
 _NSMOKE = int(os.environ.get("PINNCAL_NDAYS", "0"))
-PROG = ROOT / "logs" / "progress" / "pinncal_00.json"
+PROG = ROOT / "logs" / "progress" / ("pinncal_alt.json" if os.environ.get("PINNCAL_OUT") else "pinncal_00.json")   # an alternative run must not overwrite the shipped run's progress file
+
+
+def _load_sur():
+    """The shipped surrogate by default; PINNCAL_CKPT=<path to a dh2/pinn or dh2/pinn2 checkpoint> uses that one instead (PINNCAL_OUT should then name a new folder)."""
+    ck = os.environ.get("PINNCAL_CKPT")
+    if ck:
+        from dh2.pinn2.model2 import load_surrogate
+        return load_surrogate(ck, device="cpu")
+    return Surrogate.load(device="cpu")
 C2_CACHE = ROOT / "results" / "_cache" / "daily_fits_v1.pkl"      # read only
 SAMPLE_CSV = ROOT / "results" / "svi" / "sample_days.csv"
 N_DESIGN_DAYS, N_TEST_DAYS = 52, 118
@@ -146,7 +155,7 @@ def design() -> None:
     if _NSMOKE:
         dsgn = dsgn[:_NSMOKE]
     OUT.mkdir(parents=True, exist_ok=True)
-    sur = Surrogate.load(device="cpu")
+    sur = _load_sur()
     warm_up(sur, S[dsgn[0]])
     total = N_DESIGN_DAYS + N_TEST_DAYS
     base = load_cache("design_exact.pkl")
@@ -294,7 +303,7 @@ def test() -> None:
     sd = pd.read_csv(SAMPLE_CSV)["day"].tolist()
     assert [S[i].day.isoformat() for i in tst] == sd and len(tst) == N_TEST_DAYS, "test sample differs from results/svi/sample_days.csv"
     c2 = pickle.load(open(C2_CACHE, "rb"))
-    sur = Surrogate.load(device="cpu")
+    sur = _load_sur()
     warm_up(sur, S[tst[0]])
     res = load_cache("test_days.pkl")
     print(f"test: {len(tst)} days, frozen config {cfg}", flush=True)

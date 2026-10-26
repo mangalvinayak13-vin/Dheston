@@ -1,0 +1,9 @@
+quantity,estimate,ci95_lo,ci95_hi
+speedup in total wall time (sum over days exact / sum accelerated),7.8184494310782355,7.615362407879887,8.025509673042064
+"speedup in total CPU time (process time, includes torch threads)",7.109446118826677,6.926043989726251,7.2952003269334424
+mean of the per-day wall-time speedups,8.111406438002097,7.909881035209279,8.311072131924545
+median of the per-day wall-time speedups,6.932898863638912,6.759926204320451,7.1519651940487865
+ratio of exact-pricer function evaluations (sum exact / sum accelerated),11.48446701374072,11.208784966377515,11.764323438161579
+share of days on which the accelerated fit was faster,1.0,,
+minimum per-day speedup,2.8085977200871675,,
+maximum per-day speedup,26.878264230472578,,

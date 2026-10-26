@@ -1,0 +1,54 @@
+# Settings of work package B2 (dh2/pinn2). Domain, labels, device and the evaluation sets come unchanged from configs/pinn.yaml.
+# Protocol (fixed before any run): results/pinn2/PROTOCOL.md.  Probe selection uses ONLY the development "mix" set.
+
+seeds: [0, 1, 2]
+probe_steps: 6000            # development probes (seed 0, full 1e6 labels): every candidate gets the same steps and the same effort
+final_steps: 30000           # M1: all methods, 3 seeds (same as results/pinn dat_s*/hyb_s*)
+m2_steps: 5000               # M2: equal compute for all methods at every label count
+m2_sizes: [100, 300, 1000, 10000]
+
+base_ann: {}                 # = results/pinn data-only: width 256, depth 5, SiLU, vegat gate, batch 2048, lr 4e-3 -> 2e-5 cosine, lam_bc 1
+
+probes:
+  ann:                       # strongest fair ANN: learning rate, width/depth, batch, boundary term, end learning rate
+    A_base: {}
+    A_lr2e-3: {lr: 2.0e-3}
+    A_lr8e-3: {lr: 8.0e-3}
+    A_w384: {width: 384}
+    A_w512d4: {width: 512, depth: 4}
+    A_d7: {depth: 7}
+    A_b1024: {batch_data: 1024}
+    A_b4096: {batch_data: 4096}
+    A_nobc: {lam_bc: 0.0}
+    A_lrend1e-4: {lr_end: 1.0e-4}
+  dann:                      # differential ANN: loss weight of the exact-derivative term (vol-point units)
+    D_l0.1: {lam_diff: 0.1}
+    D_l0.3: {lam_diff: 0.3}
+    D_l1: {lam_diff: 1.0}
+    D_l3: {lam_diff: 3.0}
+    D_l1_lr8e-3: {lam_diff: 1.0, lr: 8.0e-3}
+    D_l1_lr2e-3: {lam_diff: 1.0, lr: 2.0e-3}
+  pinn1:                     # old PINN and single candidate improvements, each against the old PINN
+    P_old: {lam_pde: 0.1}
+    P_lam0.03: {lam_pde: 0.03}
+    P_lam0.3: {lam_pde: 0.3}
+    P_floor1e-3: {lam_pde: 0.1, pde_floor: 1.0e-3}
+    P_huber: {lam_pde: 0.1, pde_norm: huber}
+    P_wvega: {lam_pde: 0.1, pde_norm: wvega}
+    P_rel: {lam_pde: 0.1, pde_norm: rel}
+    P_causal: {lam_pde: 0.1, causal_eps: 0.05}
+    P_curric: {lam_pde: 0.1, curriculum: true}
+    P_warm: {lam_pde: 0.1, warm_frac: 0.5, anneal_frac: 0.2}
+    P_anneal: {lam_pde: 0.1, anneal_frac: 0.5}
+    P_iv: {lam_pde: 0.1, param: iv}
+    P_sobolev: {lam_pde: 0.1, lam_diff: 1.0}
+    P_near: {lam_pde: 0.1, colloc: near}
+  combos:                    # second round, built from the first-round winners (those that lowered the development error); run via probe.py --opts
+    A_comb: {width: 512, depth: 4, batch_data: 1024, lr_end: 1.0e-4}
+    D_l0.03: {lam_diff: 0.03}
+    D_l0.01: {lam_diff: 0.01}
+    P_c1: {lam_pde: 0.1, pde_norm: huber, curriculum: true}
+    P_c2: {lam_pde: 0.1, pde_norm: huber, curriculum: true, pde_floor: 1.0e-3, param: iv}
+    P_c3: {lam_pde: 0.1, pde_norm: huber, curriculum: true, width: 512, depth: 4, batch_data: 1024, lr_end: 1.0e-4}
+    P_hub_lam0.3: {lam_pde: 0.3, pde_norm: huber}
+    D_comb: {lam_diff: 0.03, width: 512, depth: 4, batch_data: 1024, lr_end: 1.0e-4}

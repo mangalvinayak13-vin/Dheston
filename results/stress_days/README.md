@@ -1,0 +1,11 @@
+# Event-day stress test of the final surrogate (14 Oct 2026, exploratory; protocol written first in PREREG.md)
+Final network = hybrid, 400,000 steps, EMA, 3-seed ensemble; comparison = differential ANN, 400,000 steps, 3-seed ensemble. Truth = exact pricer. Script `exp_stress_days.py`, per-day table `per_day.csv`, numbers `summary.json`.
+Days: 9 of the 11 event days (2016-11-09 has no calibrated fit, the walk-forward fits start 2016-12-02; 2020-02-01 was a Saturday session with no chain in the data) and 20 seeded ordinary days.
+
+| Mean |implied-vol error| vs the exact pricer (vol points) | Event days (9, pooled over quotes) | Ordinary days (20) | Ratio |
+|---|---|---|---|
+| Hybrid 400k + EMA, ensemble | 0.0073 (95th percentile 0.0209) | 0.0044 (0.0117) | 1.7x |
+| Differential ANN 400k, ensemble | 0.0062 (0.0174) | 0.0048 (0.0130) | 1.3x |
+Rule from PREREG ("holds" = event-day pooled mean within 2x the ordinary-day mean): **holds for both networks** (1.7x and 1.3x).
+Worst event days (hybrid mean error): 13 Mar 2020 0.0117, 4 Jun 2024 0.0110, 1 Feb 2021 0.0092, 16 Mar 2020 0.0074, 12 Mar 2020 0.0070; best 23 Mar 2020 0.0019. Every event day is below 0.012 vol points, about 1% of the model's own misfit to the market (1.03).
+Honest notes: (1) on the event days the differential ANN is slightly better than the hybrid (0.0062 vs 0.0073) while the hybrid is slightly better on ordinary days (0.0044 vs 0.0048): the final-network choice rests on the held-out chains and the physics metrics, not on this test. (2) Every day, event or not, lies inside the training box and inside the validity rule's sigma2 range, so this test CANNOT show behaviour outside the box: the walk-forward calibrator is bounded by the same box, and sigma2 sits at 2.0 on 27 of 29 days (at the calibrator's bound; 1.86 on two COVID days), which also means the calibrated parameters themselves are not pinned down on those days (see `results/full_sample/identifiability/`). (3) 12 of the 29 days (6 event, 6 ordinary) were among the surrogate's training days, whose parameter sets the training sampler drew from; 4 are held-out development days and 13 are test days. Mean hybrid error by group: training days 0.0046, held-out development 0.0050, test 0.0053, so training-day membership does not explain the result. (4) 29 days, not a large sample.

@@ -1,0 +1,10 @@
+Amendment 4 decision (rule: >=5% below the family pick on the same seeds AND both seeds below it)
+R6_D_wx30: dev 0.0794/0.0653 vs base 0.0605/0.0554 gain -24.8% -> not adopted
+R6_D_hub3: dev 0.0629/0.0609 vs base 0.0605/0.0554 gain -6.8% -> not adopted
+R6_D_wx30_hub3: dev 0.0779/0.0797 vs base 0.0605/0.0554 gain -36.0% -> not adopted
+R6_D_ld0.01_wx30: dev 0.0616/0.0623 vs base 0.0605/0.0554 gain -6.9% -> not adopted
+R6_H_warm6: dev 0.0894/0.0612 vs base 0.0536/0.0660 gain -26.0% -> not adopted
+R6_H_warm4: dev 0.0911/0.0633 vs base 0.0536/0.0660 gain -29.1% -> not adopted
+R6_H_wx30: dev 0.0647/0.0754 vs base 0.0536/0.0660 gain -17.1% -> not adopted
+R6_H_hub3: dev 0.0620/0.0711 vs base 0.0536/0.0660 gain -11.3% -> not adopted
+R6_H_wx30_warm6: dev 0.0812/0.0756 vs base 0.0536/0.0660 gain -31.1% -> not adopted

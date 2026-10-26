@@ -32,6 +32,12 @@ STAGES = [
     ("C2. DH1 to DH2.0 waterfall, cross-section, identifiability, buckets", 120, "paths", ["results/attribution/README.md", "results/crosssection/README.md", "results/buckets/README.md", "results/identifiability/README.md"]),
     ("D. PINN-accelerated calibration vs exact (phase 5)", 60, "paths", ["dh2/calib_pinn.py", "results/pinn_calib/README.md"]),
     ("E. One-command pipeline, figures, report, explainer, UI adapter (phase 7)", 90, "paths", ["dh2/run_all.py", "results/metrics.json", "RESULTS.md", "docs/EXPLAINER.md", "PRESENTATION_NOTES.md", "today.json"]),
+    ("B2. PINN improvement round: can the PINN beat the strongest plain network? (extra)", 180, "ptrack", ("pinn2", "results/pinn2/README.md")),
+    ("F1. All 1,173 test days for waterfall, cross-section, buckets, identifiability, PINN calibration (extra, ~4 days)", 5400, "ptrack", ("fs", "results/full_sample/README.md")),
+    ("F2. Stronger no-model benchmarks and a 32-start exact baseline (extra)", 240, "paths", ["results/benchmark_strong/README.md", "results/baseline_starts/README.md"]),
+    ("MC. Monte Carlo precision check, 5 million path pairs per case (extra)", 40, "ptrack", ("mcprec", "results/mc_precision/summary.json")),
+    ("Queued: wider, longer-trained PINN surrogate and rerun of the accelerated calibration (extra)", 300, "paths", ["results/pinn_wide/README.md"]),
+    ("Queued: trading test on more contracts per day, tighter intervals (extra)", 120, "paths", ["results/trading_more/README.md"]),
     ("F. Clean-environment test and independent re-derivation of every headline number (phase 8)", 40, "paths", ["results/VERIFICATION.md"]),
 ]
 

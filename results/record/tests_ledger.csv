@@ -1,0 +1,8 @@
+file,test_functions,purpose
+tests/test_calib_pinn.py,12,Tests for the PINN-accelerated calibration (dh2/calib_pinn.py).  Run from the repository root:  python3 -m pytest tests/test_calib_pinn.py -q
+tests/test_dh2.py,12,Tests for Double Heston 2.0. Run from the repository root:  python3 -m pytest tests -q   (add -m slow for the long ones)
+tests/test_pinn.py,11,Tests for the Double Heston surrogate (dh2/pinn). Run from the repository root:  python3 -m pytest tests/test_pinn.py -q   (add -m slow for the long one)
+tests/test_pinn2.py,6,Fast tests of work package B2 (dh2/pinn2).  Run from the repository root:  python3 -m pytest tests/test_pinn2.py -q
+tests/test_pricer_cross.py,22,Independent cross-checks of the Double Heston pricers (work package A of the 2.0 upgrade).
+tests/test_run_all.py,37,"Fast tests of the one-command pipeline (dh2/run_all.py), the metrics collector and the table writers (dh2/report.py)."
+tests/test_stats.py,12,Unit tests for dh2/stats.py on synthetic data (no market data needed). Run:  python3 -m pytest tests/test_stats.py -q

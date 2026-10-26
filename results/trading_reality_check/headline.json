@@ -1,0 +1,22 @@
+{
+ "reality_check": [
+  {
+   "set": "same-close variants only (4)",
+   "best_variant": "rich_cheap / plain / same close",
+   "best_mean_daily_return_pct": 4.3333382480859575,
+   "statistic": 1.4624615346763075,
+   "p_value": 0.0058
+  },
+  {
+   "set": "all variants (8)",
+   "best_variant": "rich_cheap / plain / same close",
+   "best_mean_daily_return_pct": 4.3333382480859575,
+   "statistic": 1.4624615346763075,
+   "p_value": 0.0056
+  }
+ ],
+ "n_days": 1139,
+ "cost_per_side": 0.02,
+ "bootstrap": 5000,
+ "mean_block_days": 10
+}

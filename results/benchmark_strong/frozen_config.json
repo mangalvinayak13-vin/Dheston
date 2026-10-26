@@ -1,0 +1,20 @@
+{
+ "a_linear_wing": {
+  "k": 6,
+  "lam": 1.25
+ },
+ "base_mode_for_b_c_d": "wing",
+ "b_svi": {
+  "svi_all_dev_sub": 1.3706409359530023,
+  "svi_out_dev_sub": 1.380208654935752,
+  "wing_dev_sub": 1.333604568560123
+ },
+ "c_level_shift": {
+  "lc": 0.0,
+  "phi": 0.0
+ },
+ "d_residual": {
+  "psi_with_c": 0.0,
+  "psi_alone": 0.0
+ }
+}

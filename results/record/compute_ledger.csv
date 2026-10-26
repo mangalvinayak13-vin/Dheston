@@ -1,0 +1,17 @@
+group,what,runs,optimiser_steps,run_time_h,source,note
+B2 tuning,"Round 1 probes (6,000 steps, 1 seed)",41,246000,0.561861111111111,results/pinn2/tables/probes.csv,
+B2 tuning,"Round 2 probes (12,000 steps, 2 seeds each)",36,432000,2.5971666666666664,results/pinn2/tables/probes2.csv,wall_s in the table is the mean of the two seeds
+B2 tuning,"Round 3 probes, equal tuning axes (12,000 steps, 2 seeds)",42,504000,2.011611111111111,results/pinn2/tables/probes2.csv,wall_s in the table is the mean of the two seeds
+B2 tuning,"Round 4 probes, hybrid (12,000 steps, 2 seeds)",8,96000,0.7128888888888889,results/pinn2/tables/probes2.csv,wall_s in the table is the mean of the two seeds
+B2 tuning,"Round 5 probes, hybrid tuning (12,000 steps, 2 seeds)",14,168000,3.643777777777778,results/pinn2/tables/probes2.csv,wall_s in the table is the mean of the two seeds
+B2 finals,"First finals M1: ANN, differential ANN, old PINN, new PINN (30,000 steps x 3 seeds)",12,360000,1.9381388888888889,results/pinn2/tables/m1_runs.csv,
+B2 finals,"Round-3 finals M1: 5 methods incl. hybrid (30,000 steps x seeds)",35,1050000,27.77322222222222,results/pinn2/tables/m1_runs.csv,includes extra seeds if present
+B2 finals,"M2 few-label runs, all methods and sizes (5,000 steps each)",188,940000,8.060555555555554,results/pinn2/tables/m2_runs.csv,
+B2 long runs,"Long runs (100,000 / 200,000 steps)",35,8300000,120.65097222222222,results/pinn2/tables/m1_long_runs.csv,
+B2 finals,"Weight-averaging (EMA) confirmation runs (30,000 steps)",6,180000,1.432,results/pinn2/tables/m1_ema_runs.csv,
+B2 finals,"Four-times-more-labels runs (30,000 steps)",2,60000,0.5480555555555555,results/pinn2/tables/m1_big_runs.csv,
+B2 finals,Polishing runs: late large batch and second-order fine-tune,6,60900,2.1086944444444446,results/pinn2/tables/polish.csv,
+Calibration,"D: accelerated calibration, shipped surrogate (118 test days; exact and accelerated fits both timed)",118,0,0.2155581906742009,results/pinn_calib/per_day.csv,"calibration runs, not optimiser steps"
+Calibration,"D: accelerated calibration, hybrid surrogate (118 test days)",118,0,1.014327842756886,results/pinn_calib_hybrid/per_day.csv,"calibration runs, not optimiser steps"
+Calibration,F2: exact 32-start baseline (118 days),118,0,5.380296637981696,results/baseline_starts/headline.json,run in 3 parallel shards under load
+Full-sample (F1),"All 1,173 test days: calibration, attribution, buckets, crosssection, identifiability (steps done so far)",22316,0,,logs/progress/fs_*_00.json,"22,316 of 22,316 counted steps; still running"

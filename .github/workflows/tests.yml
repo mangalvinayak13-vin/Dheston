@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install (CPU-only torch, everything else as pinned in requirements.txt)
+        run: |
+          pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
+          grep -v '^torch' requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt
+      - name: Fast tests (the slow ones are deselected in pytest.ini)
+        run: python -m pytest -q -p no:cacheprovider

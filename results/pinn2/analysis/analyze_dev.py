@@ -7,7 +7,7 @@ from pathlib import Path
 
 for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[k] = "1"
-ROOT = Path("/Users/vinayakmangal/Everything related to my projects/Dheston")
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT)); os.chdir(ROOT)
 import numpy as np
 import pandas as pd

@@ -5,15 +5,15 @@ $ /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 -m pytest tests
 .........................                                                [100%]
 =============================== warnings summary ===============================
 tests/test_pricer_cross.py: 12 warnings
-  /Users/vinayakmangal/Everything related to my projects/Dheston/tests/test_pricer_cross.py:279: RuntimeWarning: divide by zero encountered in divide
+  <repo>/tests/test_pricer_cross.py:279: RuntimeWarning: divide by zero encountered in divide
     rel = (np.abs(proj - c) / c)[sel]
 
 tests/test_pricer_cross.py: 12 warnings
-  /Users/vinayakmangal/Everything related to my projects/Dheston/tests/test_pricer_cross.py:279: RuntimeWarning: invalid value encountered in divide
+  <repo>/tests/test_pricer_cross.py:279: RuntimeWarning: invalid value encountered in divide
     rel = (np.abs(proj - c) / c)[sel]
 
 tests/test_pricer_cross.py::test_black_scholes_limit_vol_of_vol_to_zero
-  /Users/vinayakmangal/Everything related to my projects/Dheston/dh2/lewis.py:83: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
+  <repo>/dh2/lewis.py:83: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
     the requested tolerance from being achieved.  The error may be 
     underestimated.
     val, err = quad(f, lo, hi, epsabs=epsabs, epsrel=epsrel, limit=limit)

@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-SHOTS = Path(os.environ.get("DH2_SITES_ROOT", "/Users/vinayakmangal/Everything related to my projects/double-heston-inverse-calibration/.claude/worktrees/complete-training/wild/.shots"))
+SHOTS = Path(os.environ.get("DH2_SITES_ROOT", "<research_and_website>/wild/.shots"))
 SITES = [SHOTS / "fresh_nb" / "website", SHOTS / "fresh_simple" / "website"]
 BAD = re.compile(r"2\.0|\bv2\b|\bv1\b|DH\s?2|DH\s?1|\b1\.0\b|\bversions?\b|upgrad|original|earlier version|first-round|first round|dh2", re.I)
 

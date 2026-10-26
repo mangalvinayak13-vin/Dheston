@@ -47,7 +47,7 @@ STEPS = [
 
 def build_pub_table():
     """1.0's published per-date rows (nifty_comparison_detail.csv), in the order of APRIL."""
-    p = ("/Users/vinayakmangal/Everything related to my projects/double-heston-inverse-calibration/.claude/worktrees/complete-training/"
+    p = ("<research_and_website>/"
          "outputs/real_markets/nifty_comparison/nifty_comparison_detail.csv")
     df = pd.read_csv(p, usecols=["date", "quotes", "holdout", "expiries", "spot", "bs1_iv", "bs1_sigma", "dh_iv"])
     df["day"] = pd.to_datetime(df["date"]).dt.date

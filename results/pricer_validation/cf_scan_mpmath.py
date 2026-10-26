@@ -2,7 +2,7 @@ import sys, time, importlib.util
 from pathlib import Path
 import numpy as np
 import mpmath as mp
-ROOT = Path("/Users/vinayakmangal/Everything related to my projects/Dheston")
+ROOT = Path("<repo>")
 sys.path.insert(0, str(ROOT))
 from dh2 import cos
 spec = importlib.util.spec_from_file_location("dh_pricer", ROOT / "pricer" / "models.py")

@@ -1,7 +1,7 @@
 # VERIFICATION (Phase 8): independent check of the Double Heston 2.0 package
 
 Verifier: an independent reviewer who did not build the package. Date of the check: 2026-10-09. Repository: `Dheston`, branch `dh2-upgrade`, commit `18548b7` (the clone and the working repository were at the same commit).
-Nothing in the working repository was edited except this new file. Scratch scripts are outside the repository (`/Users/vinayakmangal/.claude/jobs/5f0f09be/tmp`).
+Nothing in the working repository was edited except this new file. Scratch scripts are outside the repository (`~/.claude/jobs/5f0f09be/tmp`).
 
 **What "independent" means here.** `results/metrics.json` and `dh2/report.py` were not used as evidence. Every number below was recomputed with my own code from the raw artifacts, or, where a number could not be recomputed, read from the cited CSV/JSON and said so.
 What I did trust, and so did not re-derive: the raw NSE files (re-filtered for 2023 only), the cached surfaces `data/cache/surfaces.pkl` (checked against the raw 2023 files), and the stored walk-forward predictions `data/results/hyb_*.pkl` / `walk_*.pkl` (their multi-hour fits were not repeated; I checked on 6 random test days that the stored forecasts equal "day t parameters priced on day t+1's surface", maximum difference 1.5e-8, and I read `scripts/run_walk.py` and `scripts/hybrids.py` for look-ahead and found none).
@@ -341,7 +341,7 @@ Rows of the claim table in section 2 (A1 to K9 and S1 to S11; each row covers on
 | 143 | 123 | 15 (M1-M15, section 4) | 5 (D18, E9, J10, K8, K9) |
 
 Of the 123 MATCH rows, 12 carry a qualifier in the status cell (read from the cited file and not recomputed, bootstrap-method noise, or a scope remark pointing to a mismatch row). MATCH means the claim is true as written to the stated precision; where it is true but incomplete, the incompleteness is in section 5 (L1 to L13).
-Environment test: PASS for the fast tests, `--list` and `--quick`; FAIL for the default one-command run on a bare clone (section 1.3 item 1). Clone left in place: `/Users/vinayakmangal/Everything related to my projects/Dheston_verify`, 2.2 GB by `du` (1.0 GB of it the venv). No process of mine is left running (`ps` checked; the pre-existing `scripts/progress.py --serve` belongs to the project and was left alone).
+Environment test: PASS for the fast tests, `--list` and `--quick`; FAIL for the default one-command run on a bare clone (section 1.3 item 1). Clone left in place: `<repo>_verify`, 2.2 GB by `du` (1.0 GB of it the venv). No process of mine is left running (`ps` checked; the pre-existing `scripts/progress.py --serve` belongs to the project and was left alone).
 
 ## 7. Overall verdict
 

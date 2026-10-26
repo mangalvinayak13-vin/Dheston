@@ -31,7 +31,7 @@ from exp_ensemble import Ensemble  # noqa: E402
 
 OUT = ROOT / "results" / "live_oos"
 CK = ROOT / "results" / "pinn2" / "checkpoints"
-REC = Path("/Users/vinayakmangal/.claude/jobs/5f0f09be/tmp/dh-live-chain/data")
+REC = Path("~/.claude/jobs/5f0f09be/tmp/dh-live-chain/data")
 
 
 def load_snapshot(f):

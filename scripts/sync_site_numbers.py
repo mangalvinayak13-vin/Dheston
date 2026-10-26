@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 R = ROOT / "results"
-SITES = [Path("/Users/vinayakmangal/Everything related to my projects/double-heston-inverse-calibration/.claude/worktrees/complete-training/wild/.shots") / n
+SITES = [Path("<research_and_website>/wild/.shots") / n
          for n in ("nb2", "simple")]
 
 BEGIN, END = "# DH2-SYNC BEGIN", "# DH2-SYNC END"

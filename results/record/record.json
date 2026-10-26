@@ -16,7 +16,7 @@
   "when": ""
  },
  "errors": [
-  "pytest_summary: FileNotFoundError: [Errno 2] No such file or directory: '/Users/vinayakmangal/.claude/jobs/5f0f09be/tmp/dheston_wt/logs/pytest_full.log'",
-  "log_text: FileNotFoundError: [Errno 2] No such file or directory: '/Users/vinayakmangal/.claude/jobs/5f0f09be/tmp/dheston_wt/logs/overnight.log'"
+  "pytest_summary: FileNotFoundError: [Errno 2] No such file or directory: '~/.claude/jobs/5f0f09be/tmp/dheston_wt/logs/pytest_full.log'",
+  "log_text: FileNotFoundError: [Errno 2] No such file or directory: '~/.claude/jobs/5f0f09be/tmp/dheston_wt/logs/overnight.log'"
  ]
 }

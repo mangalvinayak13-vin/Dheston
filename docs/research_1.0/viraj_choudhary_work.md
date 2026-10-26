@@ -3425,7 +3425,7 @@ A spell-checker-style script for the paper: checks sections exist, references re
 Short answer: **nothing**. The belief was correct.
 
 What I checked: I searched every `.py` file under
-`/Users/vinayakmangal/Everything related to my projects/double-heston-inverse-calibration/.claude/worktrees/complete-training/wild/.shots/dh2/double_heston_2.0`
+`<repo>/double_heston_2.0`
 for three kinds of reference:
 - imports of `src`, `models` or `legacy_streamlit_site`;
 - names of Viraj's modules: `double_heston`, `pricing_interface`, `calibrate_double_heston`, `synthetic_dataset`, `parameter_transform`, `ann_model`, `r2_primary`, `r2_noise`, `g2_r2r3`, `g8_readiness`, `model3_`, `mentor_dh_pinn`, `r2_representation`, `torch_double`;

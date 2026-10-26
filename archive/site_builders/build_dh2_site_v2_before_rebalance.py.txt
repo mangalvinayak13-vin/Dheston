@@ -22,7 +22,7 @@ RES = ROOT / "results"
 TAB = RES / "pinn2" / "tables"
 TR = RES / "trading_reality_check"
 DATA = ROOT / "data" / "results"
-SHOTS = Path(os.environ.get("DH2_SITES_ROOT", "/Users/vinayakmangal/Everything related to my projects/double-heston-inverse-calibration/.claude/worktrees/complete-training/wild/.shots"))
+SHOTS = Path(os.environ.get("DH2_SITES_ROOT", "<research_and_website>/wild/.shots"))
 SITES = {"tech": SHOTS / "fresh_nb", "plain": SHOTS / "fresh_simple"}
 
 HL = json.loads((RES / "record" / "headlines.json").read_text())

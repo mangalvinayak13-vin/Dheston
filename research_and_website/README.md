@@ -84,8 +84,8 @@ full numbers.
 - `handoff/` — teammate handoff notes. `web_outputs*/` — earlier exports of the results for
   the website (versions 1, 2 and 4). `checkpoints/` — an empty placeholder.
 - Reports at the top: `CHANGELOG.md`, `DOUBLE_HESTON_REPORT.md` (the project explained from
-  the ground up), `HESTON_PINN_MODELS.md`, `MORNING_REPORT.md`, `NIGHT_PLAN.md` and
-  `PROGRESS.md` (the website build).
+  the ground up), `HESTON_PINN_MODELS.md`, and the website build notes in
+  `docs/website_build_log/` (`NIGHT_PLAN.md`, `PROGRESS.md`, `MORNING_REPORT.md`).
 
 ## Three bugs found and fixed in the real-market pipeline
 

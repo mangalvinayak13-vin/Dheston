@@ -12,6 +12,8 @@ from typing import Iterable
 
 HOLDOUT_START = date(2026, 4, 1)
 HOLDOUT_END = date(2026, 12, 11)   # the freeze date proposed in research/DECISIONS.md D5; changing it needs the owner's approval
+PRE_START = date(2008, 1, 2)       # backward holdout (research/DECISIONS.md D13): data before the repo's first analysis date, used once for the frozen v0 rules
+PRE_END = date(2016, 9, 30)
 DEFAULT_LOG = Path(__file__).resolve().parents[2] / "research" / "HOLDOUT_ACCESS.log"
 
 
@@ -20,7 +22,7 @@ class HoldoutLocked(RuntimeError):
 
 
 def in_holdout(d: date) -> bool:
-    return HOLDOUT_START <= d <= HOLDOUT_END
+    return HOLDOUT_START <= d <= HOLDOUT_END or PRE_START <= d <= PRE_END
 
 
 def guard(dates: Iterable[date], unlock: bool = False, reason: str = "", log_path: Path | None = None) -> None:

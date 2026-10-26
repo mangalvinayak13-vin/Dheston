@@ -67,7 +67,8 @@ def main(argv=None) -> int:
     if args.cmd == "version":
         print(__version__)
     elif args.cmd == "holdout-status":
-        print(f"locked holdout: {HOLDOUT_START} to {HOLDOUT_END}; today ({date.today()}) is {'inside' if in_holdout(date.today()) else 'outside'} it")
+        from .holdout import PRE_END, PRE_START
+        print(f"locked periods: {PRE_START} to {PRE_END} (backward) and {HOLDOUT_START} to {HOLDOUT_END}; today ({date.today()}) is {'inside' if in_holdout(date.today()) else 'outside'} them")
     return 0
 
 

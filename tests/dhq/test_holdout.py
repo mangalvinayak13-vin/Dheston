@@ -31,6 +31,17 @@ def test_unlock_requires_a_reason_and_writes_a_log_entry(tmp_path):
     assert "final evaluation" in text and HOLDOUT_START.isoformat() in text
 
 
+def test_the_backward_holdout_before_oct_2016_is_locked_too(tmp_path):
+    from dhq.holdout import PRE_END, PRE_START
+    assert (PRE_START, PRE_END) == (date(2008, 1, 2), date(2016, 9, 30))
+    for d in (PRE_START, date(2013, 5, 22), PRE_END):
+        with pytest.raises(HoldoutLocked):
+            guard([d], log_path=tmp_path / "log.txt")
+    guard([date(2007, 12, 31), date(2016, 10, 3)], log_path=tmp_path / "log.txt")       # outside both locked periods
+    guard([date(2013, 5, 22)], unlock=True, reason="one-time backward evaluation of the frozen v0 rules", log_path=tmp_path / "log.txt")
+    assert "backward evaluation" in (tmp_path / "log.txt").read_text()
+
+
 def test_the_period_matches_the_pre_registered_decision():
     assert HOLDOUT_START == date(2026, 4, 1)
     assert HOLDOUT_END == date(2026, 12, 11)

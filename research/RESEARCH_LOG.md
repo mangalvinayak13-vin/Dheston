@@ -8,3 +8,9 @@ Trial counter (feeds the deflated Sharpe ratio). **Current floor: N = 50** (see 
 - Stored v0 reference numbers: see INVENTORY.md.
 - Earlier trials found in the repo (all counted): 8 Reality Check variants; 4 round-2 ideas (baseline + H, M, N); 4 sureness reads; 15 forecast settings; about 8 benchmark variants (`results/benchmark_strong`); tail rule, reserve rule, cost sensitivity, stress days, live OOS (each with a PREREG file).
 - Hypotheses pre-registered this week: none. Week 1 pre-registration items are listed in ROADMAP.md.
+
+## 2026-10-26, week 1 pre-registration (committed)
+- `research/PREREG_WEEK1.md` SHA-256 at commit time: a56245d4d71b592763b600984cf7005cbe221975309cbdf126e76d51d282cffe
+- Trial floor now N = 53 (research/TRIALS.md).
+- Built: `src/dhq/` skeleton, `src/dhq/holdout.py` (locked holdout 2026-04-01..2026-12-11, test-first), `python -m dhq holdout-status`. Tests 176 passed.
+- New model trials this week: 0.

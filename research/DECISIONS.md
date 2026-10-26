@@ -2,6 +2,9 @@
 
 Format: context, options, choice, why. Status: **Proposed** needs your approval; **Decided** was your answer.
 
+## Status update 26 Oct (your answers)
+D2 approved. D3, D4, D5 approved "as recommended". D6 (N = 50 floor) approved with the recommendations. D9, D10 approved. Roles do not matter. Reviewer subagent allowed at Gates A and D, small prompt. No video and no rehearsals (overrides the charter). Push approved (branch only, not `main`).
+
 ## D1 (Decided, 26 Oct): which strategy first
 Context: the brief assumes a cross-section of equities; the repo prices and forecasts NIFTY option surfaces. Options: option rich/cheap; index/futures direction or volatility; NIFTY 50 stocks. Choice (your answer): **option rich/cheap first; the other two only if time allows, in shadow mode.** Why: it is the repo's own model; the others are stretch.
 

@@ -10,6 +10,9 @@ Source: Appendix A of the brief (replaces charter section 9). Gates, thresholds 
 5. **Trial count carried over: at least 8 variants (Reality Check) + 4 (round 2) + 4 (sureness quartile reads) + 15 forecast settings + unlogged earlier thresholds.** Start the DSR count at 50 as a conservative floor until the log is reconstructed in week 1 (D6).
 6. Data and cost facts checked on the web today are in DECISIONS (D2, D7). Items not verified are marked "verify".
 
+## Decisions applied (26 Oct, your answers)
+D2 NSE bhavcopy primary, D3 to D5 as recommended, D9 `src/dhq/`, D10 title "Sealed Smile" approved. Roles and names do not matter: tasks keep their role tags but nobody needs to be assigned. A reviewer subagent is allowed at Gate A and Gate D only, with a small prompt (token cost kept low). **No backup video and no rehearsals:** the Gate E video, the week 13 and 14 rehearsals and the dress rehearsal are removed; the booth runbook, user testing, viva bank and learning docs stay (charter 7.10), because they are not rehearsals or video. Branch `charter-phase0` is pushed (not merged).
+
 ## Operating rules (verbatim from the appendix)
 - Two tracks run in parallel from week 2: Research & Validation, and Data & Platform. They merge at go-live.
 - Roles (merge if the team is smaller; we are 4, so each person holds one role): DATA (data foundation), RES (features, models, research), VAL (backtest, costs, statistics, portfolio and risk; never validates work they built), OPS (live pipeline, monitoring, exhibit). Every task carries a role tag. **[P0] Proposed owners: names are not known to me; assign A=DATA, B=RES, C=VAL, D=OPS in week 1.**
@@ -121,13 +124,13 @@ Tasks (all four): charter section 6 in full (inventory, provisional v0, contamin
 
 ## Week 12 (11 to 17 Jan): exhibit II and testing (Gate E)
 - [OPS] Piece 3 why this contract (SHAP in plain language); piece 4 stress and cost explorer (precomputed). [ALL] User testing with three non-experts and one finance-literate person; fixes; poster and one-page handout content; final paper revision after a red-team pass; viva bank of 40+ questions.
-- Gate E, Sun 17 Jan: exhibit runs from a clean laptop with no internet in under two minutes; numbers audit passes; user-test fixes merged; backup walkthrough video recorded.
+- Gate E, Sun 17 Jan: exhibit runs from a clean laptop with no internet in under two minutes; numbers audit passes; user-test fixes merged. (Backup video removed by your decision.)
 
 ## Week 13 (18 to 24 Jan): freeze and rehearse
-- Mon: code and content freeze; only P0 fixes after review; the live run continues. Three full rehearsals of the 30-second, 3-minute and 10-minute stories with every member presenting; viva drill; offline dress rehearsal on the actual exhibition laptop and screen; booth runbook (setup checklist, what to say, what to do if internet, laptop, live job or a data source fails).
+- Mon: code and content freeze; only P0 fixes after review; the live run continues. Written 30-second, 3-minute and 10-minute stories; a viva question drill (no rehearsals); offline check that the exhibit opens on the exhibition laptop; booth runbook (setup checklist, what to say, what to do if internet, laptop, live job or a data source fails).
 
 ## Week 14 [P0] (25 Jan to 1 Feb): final week and exhibition
-- Mon 25 Jan: no model or exhibit changes. Tue 26 Jan is Republic Day (market closed; the ledger must say so). Thu 28 Jan: regenerate final numbers with the latest live data, run the final audit, tag `exhibition-final`. Fri 29 and Sat 30 Jan: two last full rehearsals, backup video re-checked, offline copy synced. Sun 1 Feb: exhibition day. (Check whether markets are open on Sunday 1 Feb: Union Budget day sessions have occurred on Saturdays/Sundays before; verify NSE's 2027 holiday and special-session calendar. If trading is on, the day's sealed entry is part of the show.)
+- Mon 25 Jan: no model or exhibit changes. Tue 26 Jan is Republic Day (market closed; the ledger must say so). Thu 28 Jan: regenerate final numbers with the latest live data, run the final audit, tag `exhibition-final`. Fri 29 and Sat 30 Jan: offline copy synced and checked on the exhibition laptop; buffer for P0 fixes. Sun 1 Feb: exhibition day. (Check whether markets are open on Sunday 1 Feb: Union Budget day sessions have occurred on Saturdays/Sundays before; verify NSE's 2027 holiday and special-session calendar. If trading is on, the day's sealed entry is part of the show.)
 
 ## Exhibition day
 Morning: confirm the day's sealed entry exists and verifies; keep the offline copy open as backup. During the day: show today's sealed predictions; after the close, show how they did.

@@ -137,7 +137,7 @@ Morning: confirm the day's sealed entry exists and verifies; keep the offline co
 
 ## Status (updated each Friday; `tools/dhq_progress.py` reads these lines)
 - Week 1: ⚠️ Phase 0 approved; pre-registration (hash logged), trial log N=53, `src/dhq/` skeleton + locked holdout, CI done. Open: names/roles not needed. Evidence: branch charter-phase0, tests 176 passed.
-- Week 2: ❌ not started (data ingest, cost model, backtest engine)
+- Week 2: ⚠️ started early (26 Oct): hashed manifest (92 real files, identical hash on 3 runs: 11f74db4…0326), cost model + dated rates config, backtest engine, all test-first with hand-calculated cases; mutation check caught a timing bug in 5 tests. Open: verify every cost rate against official sources, security master/lot sizes/calendar, five-regime-change hand checks. Tests 202 passed.
 - Week 3: ❌ not started
 - Week 4: ❌ not started (Gate A Sun 22 Nov)
 - Week 5: ❌ not started

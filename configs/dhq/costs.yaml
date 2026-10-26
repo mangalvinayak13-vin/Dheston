@@ -1,0 +1,18 @@
+# Dated charge rates for NIFTY index options (percent figures are fractions: 0.0015 = 0.15%).
+# EVERY rate here is verified: false. Checked only against secondary sources (news/broker pages) on 26 Oct 2026, or assumed.
+# Flip a row to true only after reading the official source named in `to_check`, and record the date.
+brokerage_per_order:
+  - {from: 2016-01-01, value: 20, verified: false, source: "assumption: flat Rs 20 per order (discount broker)", to_check: "the broker the team would actually use"}
+exchange_pct:   # NSE transaction charge on option premium turnover
+  - {from: 2016-01-01, value: 0.0003503, verified: false, source: "news article on the 2024 revision: Rs 35.03 per lakh of premium", to_check: "NSE circular NSE/FA/73061 (27 Feb 2026) and the earlier circulars; the rate has changed over time"}
+sebi_pct:       # SEBI turnover fee, Rs 10 per crore
+  - {from: 2016-01-01, value: 0.000001, verified: false, source: "recalled: Rs 10 per crore", to_check: "SEBI circular on turnover fees"}
+stamp_buy_pct:  # stamp duty on option premium, buy side
+  - {from: 2016-10-01, value: 0.00003, verified: false, source: "recalled: 0.003% uniform stamp duty since 1 Jul 2020", to_check: "Indian Stamp Act notification; state rates before July 2020 differed"}
+stt_sell_pct:   # STT on sale of options, % of premium
+  - {from: 2016-01-01, value: 0.0005, verified: false, source: "recalled; history before Oct 2024 not checked", to_check: "Finance Act schedules for each year"}
+  - {from: 2024-10-01, value: 0.001, verified: false, source: "news coverage of Budget 2026 says the rate was 0.1% before April 2026", to_check: "Finance (No. 2) Act 2024 and income-tax portal"}
+  - {from: 2026-04-01, value: 0.0015, verified: false, source: "news coverage of Budget 2026 (finnovate, icicidirect, 5paisa)", to_check: "Finance Act 2026 / Finance Bill clause 143"}
+gst_pct:        # GST on brokerage, exchange and SEBI fees (service tax of about 15% before July 2017)
+  - {from: 2016-01-01, value: 0.15, verified: false, source: "recalled: service tax", to_check: "service tax history 2016-17"}
+  - {from: 2017-07-01, value: 0.18, verified: false, source: "recalled: GST 18% on financial services", to_check: "GST notification"}

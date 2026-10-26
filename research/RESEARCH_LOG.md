@@ -14,3 +14,9 @@ Trial counter (feeds the deflated Sharpe ratio). **Current floor: N = 50** (see 
 - Trial floor now N = 53 (research/TRIALS.md).
 - Built: `src/dhq/` skeleton, `src/dhq/holdout.py` (locked holdout 2026-04-01..2026-12-11, test-first), `python -m dhq holdout-status`. Tests 176 passed.
 - New model trials this week: 0.
+
+## 2026-10-26, week 2 engineering (early start; no model trials)
+- Built test-first: `dhq.data.ingest` (manifest of 92 real NSE files: three runs gave the same hash 11f74db45f5c67766e7cdd4aba29935fb158ab779c10c80303785c143a590326; this is a partial store: Oct 2016 days, Jan to Apr 2025, Oct 2026), `dhq.costs.charges`, `configs/dhq/costs.yaml` (all rates unverified), `dhq.backtest.engine`.
+- Known-answer tests pass: three hand-calculated trades match to the paisa (net total Rs 580.09 on test rates, not real rates); zero signal makes no trades; decision-day and post-exit prices never used.
+- Mutation check: moving entry to the decision day made 5 engine tests fail, then restored.
+- New model trials: 0 (N stays 53).

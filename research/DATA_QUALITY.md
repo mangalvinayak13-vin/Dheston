@@ -20,5 +20,23 @@ Consequences (to carry into the bias waterfall and the design):
 3. The result "edge in early years, none later" could be partly staleness, since early closes are less informative. Measure edge by traded-share bucket.
 4. This is the options analogue of survivorship bias: the tradable set changes over time, and the files list contracts that nobody traded.
 
+## Pre-2016 store (backward holdout, decision D13): 2 Jan 2008 to 30 Sep 2016
+Downloaded 26 Oct 2026 with `dh2.fetch_nse_old` through a wrapper (`OUT` redirected to `data/nse_index_pre2016`, 3 workers). 2,154 trading days, 244 MB, 129 weekdays skipped as holidays. Manifest hash: `817562fdae7b5c03c8dca847cb662990cddd5609b6f0498f6b7114f2500f002e` (identical on two runs). Per-year numbers: `data_quality_pre2016.json`.
+| Year | Days | Share of contract-days that traded |
+|---|---|---|
+| 2008 | 245 | 20.9% |
+| 2009 | 242 | 19.7% |
+| 2010 | 251 | 19.4% |
+| 2011 | 247 | 12.8% |
+| 2012 | 247 | 12.8% |
+| 2013 | 247 | 12.0% |
+| 2014 | 243 | 11.5% |
+| 2015 | 247 | 10.0% |
+| 2016 (to Sep) | 185 | 10.6% |
+Overall 390,879 of 3,018,846 rows traded (13.0%). Integrity: 0 duplicates, 0 non-positive closes, 0 traded rows outside their high/low.
+Explained exception: **100 rows in one file, 28 Nov 2008, for contracts that expired 27 Nov 2008** (volume 709,700 on the first). This is the aftermath of the Mumbai attacks of 26 to 29 Nov 2008 (the 27 Nov file is absent; the expiry fell on a closed day). Those rows are flagged; the engine must not trade 28 Nov 2008.
+Two NSE format quirks on real trading days, handled by the wrapper and not by editing repo code: 5 Feb 2008 names the option-type column `OPTIONTYPE` (other days `OPTION_TYP`); 14 May 2012 writes expiry dates with a two-digit year (`31-May-12`). Both days are now in the store.
+The pre-2016 data have no weekly options, thinner books and a different cost regime (STT 0.017% on option sales until 31 May 2016, NSE/FATAX/32385; exchange charges before 2016 unverified).
+
 ## Not yet checked
 Lot sizes by date (several revisions; circular FAOP70616 of 3 Oct 2025 cut NIFTY 75 to 65, earlier changes to be read from NSE circulars), units of the volume column across the Jul 2024 format change (the old file counts contracts, the new one may count units; see the note at the top of `dh2/fetch_nse_old.py`), special sessions and the 2027 holiday calendar, extreme moves between consecutive days, expiry-day regime changes (Thursday weekly until Aug 2025, Tuesday from Sep 2025).

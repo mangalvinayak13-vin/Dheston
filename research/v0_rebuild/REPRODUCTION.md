@@ -11,7 +11,13 @@ Next-day implied-vol error, vol points, same first 1,173 test days:
 | jump model + misfit | 1.0338 | 1.0336 | +0.0002 |
 | dev years: jump / jump + misfit | 1.7289 / 1.3172 | 1.7338 / 1.3167 | -0.0049 / +0.0005 |
 On all 1,185 days to 22 Oct 2026: time-scaled smile 1.2331; jump + misfit 1.0318. Paired difference vs the time-scaled smile on the 1,185 days: -0.201 [-0.225, -0.180] (stored: -0.202 [-0.227, -0.181]).
-**Reading:** the headline forecast result is robust to a rebuild (differences <= 0.005 vol points), but the walk-forward is NOT deterministic, so Gate A's "two clean rebuilds give identical hashes" cannot be met for the model fit until the sources of nondeterminism (parallel chunk order, multi-start random draws, float32/BLAS threading) are found. Task added (NEXT, step 1).
+**Reading:** the headline forecast result is robust to a rebuild (differences <= 0.005 vol points), but the rebuild is not identical to the stored one. (First reading, corrected below: I suspected nondeterminism; the audit shows the fit is deterministic and the difference comes from chunk boundaries moving when the data grew.)
+
+## Determinism audit (26 Oct, `determinism.py`, 30-day slice of 2022, three runs of about 7.4 min each)
+- Same slice, same seed, run twice: maximum |difference| in the structural parameter `eta` = **0.0**. The fit is deterministic.
+- Chunk start shifted by 5 days (same seed): median maximum |difference in eta| = **0.89**, up to 1.33 over the 25 common days. The fitted parameters depend strongly on where the chunk (and its 40-day burn-in) starts, while the fitted surfaces and forecasts barely move. This matches the repo's own finding that individual parameters are not identified.
+- Cause of the rebuild differences: `run_walk.py` splits the series into 12 chunks with `np.array_split(first..len(S))`, so adding 12 days of data moved every chunk boundary; each chunk has its own cold start and seed (7 + j). It is boundary dependence, not randomness.
+- Fix for Gate A (planned, not yet done): define chunk boundaries by fixed dates (not by series length) in the new live/backtest pipeline, so a rebuild on the same data gives identical hashes, and report the sensitivity of the forecast metric to the boundaries as a robustness result.
 
 ## Trading tests: do NOT reproduce
 `trading_tests` stage (`trade_test.py --top 5`, config `trading.top: 5`), test years, plain (unhedged) option:

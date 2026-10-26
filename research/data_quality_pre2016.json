@@ -1,0 +1,106 @@
+{
+ "first_day": "2008-01-02",
+ "last_day": "2016-09-30",
+ "total": {
+  "rows": 3018846,
+  "rows_traded": 390879,
+  "duplicate_contract_days": 0,
+  "nonpositive_close": 0,
+  "close_outside_high_low": 0,
+  "traded_zero_volume": 2627967,
+  "expired_before_trade_date": 100,
+  "days": 2154
+ },
+ "per_year": {
+  "2008": {
+   "rows": 144866,
+   "rows_traded": 30305,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 114561,
+   "expired_before_trade_date": 100,
+   "days": 245
+  },
+  "2009": {
+   "rows": 187022,
+   "rows_traded": 36849,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 150173,
+   "expired_before_trade_date": 0,
+   "days": 242
+  },
+  "2010": {
+   "rows": 189346,
+   "rows_traded": 36792,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 152554,
+   "expired_before_trade_date": 0,
+   "days": 251
+  },
+  "2011": {
+   "rows": 359390,
+   "rows_traded": 45955,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 313435,
+   "expired_before_trade_date": 0,
+   "days": 247
+  },
+  "2012": {
+   "rows": 356096,
+   "rows_traded": 45622,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 310474,
+   "expired_before_trade_date": 0,
+   "days": 247
+  },
+  "2013": {
+   "rows": 386550,
+   "rows_traded": 46339,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 340211,
+   "expired_before_trade_date": 0,
+   "days": 247
+  },
+  "2014": {
+   "rows": 474968,
+   "rows_traded": 54666,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 420302,
+   "expired_before_trade_date": 0,
+   "days": 243
+  },
+  "2015": {
+   "rows": 533036,
+   "rows_traded": 53271,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 479765,
+   "expired_before_trade_date": 0,
+   "days": 247
+  },
+  "2016": {
+   "rows": 387572,
+   "rows_traded": 41080,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 346492,
+   "expired_before_trade_date": 0,
+   "days": 185
+  }
+ }
+}

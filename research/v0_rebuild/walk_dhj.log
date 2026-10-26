@@ -1,0 +1,11 @@
+
+$ /Users/vinayakmangal/.claude/jobs/ebffbfeb/tmp/dh/.venv/bin/python run_walk.py --model dhj --tag main --window 40 --refit 10 --prior 0.0 --per-expiry 10 --workers 6 --chunks 12 --burn 40 --nfev-cold 60 --nfev-warm 12
+2482 surfaces 2016-10-03..2026-10-23; dhj window 40 refit 10 prior 0.0
+[Parallel(n_jobs=6)]: Using backend LokyBackend with 6 concurrent workers.
+[Parallel(n_jobs=6)]: Done   4 out of  12 | elapsed: 22.9min remaining: 45.7min
+[Parallel(n_jobs=6)]: Done   7 out of  12 | elapsed: 48.5min remaining: 34.6min
+[Parallel(n_jobs=6)]: Done  10 out of  12 | elapsed: 59.9min remaining: 12.0min
+[Parallel(n_jobs=6)]: Done  12 out of  12 | elapsed: 65.6min finished
+dhj next-day IV rmse (carry): mean 1.472 median 1.060 over 2441 days
+dhj next-day IV rmse (revert): mean 1.473 median 1.057 over 2441 days
+done in 3938s -> /Users/vinayakmangal/Everything related to my projects/Dheston/data/results/walk_dhj_main.pkl

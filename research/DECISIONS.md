@@ -5,6 +5,12 @@ Format: context, options, choice, why. Status: **Proposed** needs your approval;
 ## Status update 26 Oct (your answers)
 D2 approved. D3, D4, D5 approved "as recommended". D6 (N = 50 floor) approved with the recommendations. D9, D10 approved. Roles do not matter. Reviewer subagent allowed at Gates A and D, small prompt. No video and no rehearsals (overrides the charter). Push approved (branch only, not `main`).
 
+## D11 (Decided by me within your "do as recommended", 26 Oct): constant lot size in the backtest
+Context: NIFTY lot size changed several times (75 to 65 in Oct 2025, 25 to 75 in Oct 2024, earlier steps not confirmed from primary sources). Options: reconstruct a dated lot table from NSE circulars (slow, error-prone) vs a constant lot. Choice: **constant 65-unit lot for all history**; sizing in whole lots of 65 units; per-unit returns are unaffected; the real lot (65 now) is used in the live pipeline. Why: lot size only scales position size and fixed charges, not per-unit return; a wrong dated table would add risk without improving the result. Revisit if brokerage per order turns out to dominate small positions.
+
+## D12 (Decided by me, 26 Oct): do not fill on zero-volume contract-days
+Context: only 29% of contract-days traded (DATA_QUALITY.md). Choice: the engine refuses fills when the entry or exit day had zero volume (tested). Why: those closes are stale settlement-style prices.
+
 ## D1 (Decided, 26 Oct): which strategy first
 Context: the brief assumes a cross-section of equities; the repo prices and forecasts NIFTY option surfaces. Options: option rich/cheap; index/futures direction or volatility; NIFTY 50 stocks. Choice (your answer): **option rich/cheap first; the other two only if time allows, in shadow mode.** Why: it is the repo's own model; the others are stretch.
 

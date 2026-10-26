@@ -21,7 +21,15 @@ def main(argv=None) -> int:
     qp = sub.add_parser("quality", help="data-quality counts over the whole raw store, per year, written to --out")
     qp.add_argument("--dir", default="data/nse_index")
     qp.add_argument("--out", default="research/data_quality.json")
+    lv = sub.add_parser("verify-ledger", help="verify the hash chain of the sealed ledger (exit 1 if anything is wrong)")
+    lv.add_argument("--dir", default="ledger")
     args = ap.parse_args(argv)
+    if args.cmd == "verify-ledger":
+        from pathlib import Path
+        from .live.ledger import verify
+        problems = verify(Path(args.dir))
+        print("\n".join(problems) if problems else "ledger chain intact")
+        return 1 if problems else 0
     if args.cmd == "quality":
         import json
         from collections import defaultdict

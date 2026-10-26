@@ -1,0 +1,52 @@
+{
+ "info": {
+  "structure_day": "2026-10-06",
+  "state_start": [
+   0.008136339494949523,
+   0.011022402661676997
+  ],
+  "theta": [
+   1.1579558945330461,
+   0.015071101646473292,
+   0.0941808282400378,
+   -0.9799293123894761,
+   4.509289950468905,
+   0.011776954045682403,
+   1.9999999999993738,
+   -0.3415396519921335
+  ],
+  "structure_in_box": true,
+  "sigma2": 1.9999999999993738,
+  "sigma2_in_1.0_2.5": true
+ },
+ "n_snapshots": 11,
+ "pooled_mean_over_snapshots": {
+  "spot": 22377.263636363637,
+  "forward": 22426.031818181815,
+  "fit_rmse_carry_state_no_refit": 1.6705639922152584,
+  "fit_rmse_exact_fit": 0.18944952133898718,
+  "fit_rmse_surrogate_fit_state_priced_exactly": 1.5160743504066028,
+  "fit_rmse_surrogate_fit_internal": 1.5136545200436247,
+  "price_err_mean": 0.00541370777698389,
+  "price_err_p95": 0.009115879365202317,
+  "price_err_max": 0.011158440695139472,
+  "time_exact_s": 0.0388415510004217,
+  "time_surrogate_s": 0.050987070257013496,
+  "market_mkt_iv_feed_atm": 14.726181818181818,
+  "model_iv_atm_exact_fit_pts": 14.466533857970065,
+  "market_iv_atm_own_pts": 14.603878212253028,
+  "state_exact_v1": 0.011206111820278634,
+  "state_exact_v2": 0.013444062020729574,
+  "state_surrogate_v1": 0.010514150327454222,
+  "state_surrogate_v2": 0.008748835222077452
+ },
+ "fit_rmse_gap_surrogate_minus_exact_mean": 1.3266248290676157,
+ "fit_rmse_gap_surrogate_minus_exact_max": 1.63581523739227,
+ "state_agreement_max_abs_diff": {
+  "v1": 0.005669095837827532,
+  "v2": 0.011037765458785624
+ },
+ "speedup_wall_mean": 0.814192126615279,
+ "rule_(i)_price_err_mean_within_0.012": true,
+ "rule_(ii)_fit_gap_within_0.05": false
+}

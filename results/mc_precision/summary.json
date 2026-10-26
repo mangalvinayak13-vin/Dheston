@@ -1,0 +1,13 @@
+{
+ "cases_total": 168,
+ "cases_scored": 152,
+ "rule": "scored only where the COS price >= 0.01 (forward = 100)",
+ "pairs_per_case": 5000000,
+ "max_abs_z": 3.257864937619231,
+ "mean_abs_z": 1.1339368239520435,
+ "share_inside_99pct": 0.9605263157894737,
+ "max_abs_rel_diff": 0.0071076417978896645,
+ "median_rel_se": 0.0002949063044143156,
+ "median_abs_rel_diff": 0.00023502731833097682,
+ "minutes": 42.49345086415609
+}

@@ -1,0 +1,5 @@
+# Cost sensitivity of the baseline trading result (pre-registered 14 Oct 2026, before any number was computed)
+Question: how large can the trading cost per side be before the same-close baseline signal stops earning on the test years?
+Fixed now: data data/results/trades_dhj_main_top20.pkl (same close) and ..._lag1 (next-day entry), also top-50 as a robustness row; signal = rich/cheap, plain, threshold exactly as in the shipped run (1.0 vol point, chosen on 2016-2021 at a 2% cost; NOT re-chosen per cost); costs per side as a share of the option price at entry and exit: 0%, 1%, 2%, 3%, 5%, 7%; test = 2022 onwards, development = before 2022; stake Rs 5,000 per day, no compounding; 95% interval = block bootstrap over days (block 10, 3,000 draws, seed 0).
+Reported: mean daily return, Rs total with interval, share of days that lose, for the test and the development years; the break-even cost (largest cost with a positive test-period total, by interpolation). Reading rule: 'robust to cost c' = the 95% interval lower bound for the test-period total is above zero at c.
+Not tested: margin, lot sizes, tax, a cost that depends on the option's price level.

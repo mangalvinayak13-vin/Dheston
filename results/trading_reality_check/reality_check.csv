@@ -1,0 +1,3 @@
+set,best_variant,best_mean_daily_return_pct,statistic,p_value
+same-close variants only (4),rich_cheap / plain / same close,4.3333382480859575,1.4624615346763075,0.0058
+all variants (8),rich_cheap / plain / same close,4.3333382480859575,1.4624615346763075,0.0056

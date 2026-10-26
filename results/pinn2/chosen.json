@@ -1,0 +1,12 @@
+{
+ "ann": {"width": 512, "depth": 4, "batch_data": 1024, "lr_end": 0.0001, "lam_bc": 0.0},
+ "dann": {"lam_diff": 0.003, "width": 512, "depth": 4, "batch_data": 1024, "lr_end": 0.0001, "lr": 0.002},
+ "pinn_old": {"lam_pde": 0.1, "width": 512, "depth": 4, "batch_data": 1024, "lr_end": 0.0001},
+ "pinn_new": {"lam_pde": 0.03, "pde_norm": "huber", "curriculum": true, "width": 512, "depth": 4, "batch_data": 1024, "lr_end": 0.0001},
+ "_r3_note": "Entries below are the round-3/4 picks (development set only, probes2.csv); the first finals above stay on record unchanged.",
+ "ann_r3": {"width": 768, "depth": 4, "batch_data": 1024, "lr_end": 0.0001, "lam_bc": 0.0, "lr": 0.002},
+ "dann_r3": {"width": 512, "depth": 4, "batch_data": 1024, "lr_end": 3e-05, "lam_diff": 0.003, "lr": 0.002},
+ "pinn_old_r3": {"lam_pde": 0.1, "width": 768, "depth": 4, "batch_data": 1024, "lr_end": 0.0001, "lr": 0.002},
+ "pinn_new_r3": {"width": 768, "depth": 4, "batch_data": 1024, "lr_end": 0.0001, "lam_pde": 0.03, "pde_norm": "huber", "curriculum": true, "lr": 0.002},
+ "hybrid_r3": {"width": 512, "depth": 4, "batch_data": 1024, "lr_end": 0.0001, "lr": 0.002, "lam_diff": 0.003, "lam_pde": 0.03, "pde_norm": "huber", "curriculum": true}
+}

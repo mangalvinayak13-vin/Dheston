@@ -1,0 +1,14 @@
+{
+ "same close": {
+  "tmax": 15,
+  "pmin": 20,
+  "thr_rc": 1.0,
+  "thr_fc": 1.0
+ },
+ "next-day": {
+  "tmax": 15,
+  "pmin": 2,
+  "thr_rc": 1.0,
+  "thr_fc": 1.0
+ }
+}

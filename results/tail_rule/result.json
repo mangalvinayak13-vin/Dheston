@@ -1,0 +1,68 @@
+{
+ "chosen": null,
+ "selection": [
+  {
+   "rule": "R0 baseline",
+   "dev_mean_pct": -1.7213,
+   "dev_worst_day_pct": -2773.8356,
+   "dev_total_rs5000": -107580.7635,
+   "test_mean_pct": 4.2882,
+   "test_worst_day_pct": -296.8103,
+   "trades_kept": 11255
+  },
+  {
+   "rule": "R1 skip days with <3 trades",
+   "dev_mean_pct": -0.1782,
+   "dev_worst_day_pct": -296.7914,
+   "dev_total_rs5000": -11136.1357,
+   "test_mean_pct": 1.9154,
+   "test_worst_day_pct": -118.8764,
+   "trades_kept": 10772
+  },
+  {
+   "rule": "R2 skip days with <5 trades",
+   "dev_mean_pct": -0.7411,
+   "dev_worst_day_pct": -296.7914,
+   "dev_total_rs5000": -46321.7906,
+   "test_mean_pct": 0.8594,
+   "test_worst_day_pct": -118.8764,
+   "trades_kept": 9909
+  },
+  {
+   "rule": "R3 drop trades with entry price < Rs 3",
+   "dev_mean_pct": -1.7322,
+   "dev_worst_day_pct": -2773.8356,
+   "dev_total_rs5000": -108265.4096,
+   "test_mean_pct": 4.1841,
+   "test_worst_day_pct": -296.8103,
+   "trades_kept": 11087
+  },
+  {
+   "rule": "R4 no shorts on days with <3 trades",
+   "dev_mean_pct": -0.0067,
+   "dev_worst_day_pct": -296.7914,
+   "dev_total_rs5000": -420.3823,
+   "test_mean_pct": 1.6052,
+   "test_worst_day_pct": -118.8764,
+   "trades_kept": 10906
+  }
+ ],
+ "verdict": "no rule chosen",
+ "score": [
+  {
+   "rule": "R0 baseline",
+   "test_mean_pct": 4.2882,
+   "test_total_rs5000": 246783.6132,
+   "ci95_lo": 119129.1321,
+   "ci95_hi": 376918.5305,
+   "test_worst_day_pct": -296.8103,
+   "full_worst_day_pct": -2773.8356,
+   "return_on_19_sep_2019_pct": -2773.8356,
+   "luck_mean_pct": -2.2792,
+   "luck_p_value": 0.0,
+   "max_drawdown_pct_full_history": -151.9813,
+   "min_equity_rs": -75321.4614,
+   "final_equity_rs": 239202.8497
+  }
+ ]
+}

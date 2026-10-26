@@ -1,0 +1,102 @@
+{
+  "method": "classical_multistart_least_squares_on_real_surfaces",
+  "starts_per_surface": 12,
+  "interpretation": "This is the best fit the Double Heston model class can achieve on these real NTPC surfaces. It is the floor any inverse method can reach; a network cannot do better without overfitting noise.",
+  "results": [
+    {
+      "date_id": "2026-07-01",
+      "usable_slots": 11,
+      "best_fit_repricing_rmse": 0.0014617605996406088,
+      "best_fit_repricing_relative": 0.048238099788140094,
+      "parameters_valid": true,
+      "parameters": {
+        "kappa_s": 1.0319653859321343,
+        "theta_s": 0.2720871576538692,
+        "sigma_s": 0.7489764891361668,
+        "rho_s": 0.17992689906929338,
+        "v0_s": 0.0009381036792770673,
+        "kappa_f": 9.709674515757609,
+        "theta_f": 0.015071029995839482,
+        "sigma_f": 0.5406139878594931,
+        "rho_f": -0.9836799836551215,
+        "v0_f": 0.04083664360323348
+      }
+    },
+    {
+      "date_id": "2026-07-08",
+      "usable_slots": 18,
+      "best_fit_repricing_rmse": 0.003800325940605327,
+      "best_fit_repricing_relative": 0.11498252976044056,
+      "parameters_valid": true,
+      "parameters": {
+        "kappa_s": 1.8343922980883745,
+        "theta_s": 0.45786576515758587,
+        "sigma_s": 1.2959654796315927,
+        "rho_s": -0.9997613951912852,
+        "v0_s": 0.007132507705985743,
+        "kappa_f": 26.997874097962946,
+        "theta_f": 2.6222405695890447e-05,
+        "sigma_f": 0.037352407247038415,
+        "rho_f": 0.021473910564054146,
+        "v0_f": 0.0393822674475349
+      }
+    },
+    {
+      "date_id": "2026-07-15",
+      "usable_slots": 19,
+      "best_fit_repricing_rmse": 0.0015048630283927252,
+      "best_fit_repricing_relative": 0.048204612449026504,
+      "parameters_valid": true,
+      "parameters": {
+        "kappa_s": 6.801862800080831,
+        "theta_s": 0.08119513168200113,
+        "sigma_s": 1.050783526422137,
+        "rho_s": -0.7447354105513326,
+        "v0_s": 0.015640264926277993,
+        "kappa_f": 19.630078650892465,
+        "theta_f": 0.02459001391508489,
+        "sigma_f": 0.9823239924049406,
+        "rho_f": 0.6671898483750152,
+        "v0_f": 0.023660413018402222
+      }
+    },
+    {
+      "date_id": "2026-07-22",
+      "usable_slots": 18,
+      "best_fit_repricing_rmse": 0.0005212236806687778,
+      "best_fit_repricing_relative": 0.020418504820486297,
+      "parameters_valid": true,
+      "parameters": {
+        "kappa_s": 6.801843808242751,
+        "theta_s": 0.06920952062710857,
+        "sigma_s": 0.9702351038065141,
+        "rho_s": -0.7478961989257266,
+        "v0_s": 0.01074716430126143,
+        "kappa_f": 26.99787408312253,
+        "theta_f": 0.019258364343345616,
+        "sigma_f": 1.0196774670148323,
+        "rho_f": 0.6638156919435877,
+        "v0_f": 0.04546917550195529
+      }
+    },
+    {
+      "date_id": "2026-07-29",
+      "usable_slots": 12,
+      "best_fit_repricing_rmse": 0.00047897686622973973,
+      "best_fit_repricing_relative": 0.014416521669214949,
+      "parameters_valid": true,
+      "parameters": {
+        "kappa_s": 1.1972345291492579,
+        "theta_s": 0.16490817858452878,
+        "sigma_s": 0.5705008542938678,
+        "rho_s": 0.802873162802663,
+        "v0_s": 0.0061464230695365855,
+        "kappa_f": 26.997874136853888,
+        "theta_f": 0.019942441020997563,
+        "sigma_f": 1.0376306819289567,
+        "rho_f": -0.5961314964735935,
+        "v0_f": 0.05020287239826963
+      }
+    }
+  ]
+}

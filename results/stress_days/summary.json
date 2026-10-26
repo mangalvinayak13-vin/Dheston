@@ -1,0 +1,70 @@
+{
+ "dropped": [
+  {
+   "day": "2016-11-09",
+   "label": "demonetisation",
+   "reason": "no calibrated fit (the walk-forward fits start 2016-12-02)"
+  },
+  {
+   "day": "2020-02-01",
+   "label": "budget (Saturday session)",
+   "reason": "no calibrated fit (the walk-forward fits start 2016-12-02)"
+  }
+ ],
+ "n_days": {
+  "event": 9,
+  "ordinary": 20
+ },
+ "hybrid 400k+EMA (3-seed ensemble)": {
+  "event_pooled_mean": 0.007346618944076072,
+  "event_pooled_p95": 0.020922094205020336,
+  "ordinary_pooled_mean": 0.0043639473960550915,
+  "ordinary_pooled_p95": 0.011684428329706283,
+  "ratio_event_over_ordinary_pooled_mean": 1.6834801791417666,
+  "event_day_mean_of_means": 0.006630586499458783,
+  "ordinary_day_mean_of_means": 0.004179049146800986,
+  "holds_(event pooled mean <= 2x ordinary pooled mean)": true,
+  "inside_validity_rule": {
+   "event_pooled_mean": 0.007346618944076072,
+   "ordinary_pooled_mean": 0.0043639473960550915,
+   "n_event_days": 9,
+   "n_ordinary_days": 20
+  }
+ },
+ "differential ANN 400k (3-seed ensemble)": {
+  "event_pooled_mean": 0.0062041265041970555,
+  "event_pooled_p95": 0.01738790599811857,
+  "ordinary_pooled_mean": 0.0048182569905269295,
+  "ordinary_pooled_p95": 0.01299101210916697,
+  "ratio_event_over_ordinary_pooled_mean": 1.287628807760743,
+  "event_day_mean_of_means": 0.005839482711402982,
+  "ordinary_day_mean_of_means": 0.004710265006500002,
+  "holds_(event pooled mean <= 2x ordinary pooled mean)": true,
+  "inside_validity_rule": {
+   "event_pooled_mean": 0.0062041265041970555,
+   "ordinary_pooled_mean": 0.0048182569905269295,
+   "n_event_days": 9,
+   "n_ordinary_days": 20
+  }
+ },
+ "share_days_in_box": {
+  "event": 1.0,
+  "ordinary": 1.0
+ },
+ "share_days_sigma2_in_1.0_2.5": {
+  "event": 1.0,
+  "ordinary": 1.0
+ },
+ "splits": {
+  "event": {
+   "training days": 6,
+   "test": 2,
+   "held-out development": 1
+  },
+  "ordinary": {
+   "test": 11,
+   "training days": 6,
+   "held-out development": 3
+  }
+ }
+}

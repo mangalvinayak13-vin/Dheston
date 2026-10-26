@@ -1,0 +1,2 @@
+load_before_the_day,n_days,mean_sec_exact,mean_sec_accel,speedup_total_wall,median_speedup,mean_cpu_over_wall_exact,mean_cpu_over_wall_accel
+>= 3.5,118,10.68946600601746,2.352296871127106,4.5442674082610965,3.8284675064998193,0.9955649728485993,1.0641337449848252

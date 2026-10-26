@@ -84,6 +84,7 @@ and the caches of the heavy experiments. A stage whose outputs exist is skipped;
 - `tests/` the test suite (pricer cross-checks, PINN, calibration, statistics, pipeline).
 - `configs/` the settings. `docs/research_1.0/` plain-English reports on the original 1.0 research project. `v1_results/` the few version 1.0 result files that `update_comparison.py` reads.
 - `COMPARISON_1.0_vs_2.0.md` the living 1.0-vs-2.0 note; `outputs/` earlier figures and parameter tables; `data/results/*.json` small result summaries; `today.json` the calibrated parameters in the website's format (UI adapter).
+- `research_and_website/` everything from the earlier research project and the public website, kept in one place so this is the only repository: the ANN and PINN research code (`src/`, `scripts/`, `tests/`, `configs/`, `train_double_heston.py`, `run_*.py`), its data and results (`data/`, `outputs/`, `experiments/`, `evidence/`, `single_heston_pinn/`), the documents (`docs/`, `handoff/`, `video_report/`), and the website with its pricing API (`website/`, plus `legacy_streamlit_site/models.py` and `designs/`, which it reads). Paths inside that folder are relative to it: run its commands from `research_and_website/`, e.g. `python3 website/serve.py` for the site. The live site is deployed from `research_and_website/website/`.
 - Not stored (too large, rebuilt by the commands above): the raw NSE files `data/nse_index/` (about 0.5 GB), `data/cache/` the walk-forward pickles `data/results/*.pkl` (about 0.5 GB) and the 14 PINN seed / ablation checkpoints.
 
 ## Limits

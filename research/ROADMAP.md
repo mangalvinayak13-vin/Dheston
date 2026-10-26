@@ -134,3 +134,19 @@ Tasks (all four): charter section 6 in full (inventory, provisional v0, contamin
 
 ## Exhibition day
 Morning: confirm the day's sealed entry exists and verifies; keep the offline copy open as backup. During the day: show today's sealed predictions; after the close, show how they did.
+
+## Status (updated each Friday; `tools/dhq_progress.py` reads these lines)
+- Week 1: ⚠️ Phase 0 approved; pre-registration (hash logged), trial log N=53, `src/dhq/` skeleton + locked holdout, CI done. Open: names/roles not needed. Evidence: branch charter-phase0, tests 176 passed.
+- Week 2: ❌ not started (data ingest, cost model, backtest engine)
+- Week 3: ❌ not started
+- Week 4: ❌ not started (Gate A Sun 22 Nov)
+- Week 5: ❌ not started
+- Week 6: ❌ not started (Gate B Sun 6 Dec)
+- Week 7: ❌ not started (Gate C Sun 13 Dec)
+- Week 8: ❌ not started (go live Mon 14 Dec)
+- Week 9: ❌ not started
+- Week 10: ❌ not started (Gate D Sun 3 Jan)
+- Week 11: ❌ not started
+- Week 12: ❌ not started (Gate E Sun 17 Jan)
+- Week 13: ❌ not started
+- Week 14: ❌ not started (exhibition Sun 1 Feb)

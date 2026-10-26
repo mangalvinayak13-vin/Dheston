@@ -27,6 +27,10 @@ Decide after close on day t; enter at day t+1's close; exit at day t+2's close (
 ## D6 (Proposed): trial count
 Start DSR at N = 50 as a conservative floor (8 Reality Check + 4 round 2 + 15 forecast settings + about 8 benchmark variants + sureness/tail/reserve/cost/stress looks + unlogged earlier thresholds). Rebuild the exact log in week 1 from `results/*/PREREG*.md` and update.
 
+## D7 update (26 Oct, later): cost rates read from primary sources
+Verified in `configs/dhq/costs.yaml` (circulars downloaded and read): **STT on option sales** 0.05% from 1 Jun 2016 (NSE/FATAX/32385), 0.0625% from 1 Apr 2023 (56235), 0.10% from 1 Oct 2024 (63809), 0.15% from 1 Apr 2026 (73524); **NSE charge + IPFT** Rs 3,553 per crore of premium each side from 1 Mar 2026 (NSE/FA/73061). Read on NSE's investor page: **SEBI turnover fee** 0.0001% (Rs 10 per crore), **stamp duty** 0.003% on the buyer for equity options. Correction: my earlier "Rs 35.03 per lakh" figure left out the Rs 50 per crore IPFT contribution (0.03503% vs 0.03553%).
+Still unverified: brokerage (an assumption of Rs 20 per order), GST (18%, official notification not read), the exchange charge before 1 Mar 2026 (volume slabs until 27 Sep 2024; circular NSE/FA/64323 not read), stamp duty before 1 Jul 2020. The engine warns whenever an unverified rate is in force.
+
 ## D7 (Proposed): cost model sources (checked 26 Oct on the web; verify on official pages before coding)
 - STT on option sale: 0.15% of premium from 1 Apr 2026 (was 0.1%); sources: Budget 2026 coverage (finnovate.in, icicidirect.com, 5paisa.com). Futures sell: 0.05% (was 0.02%).
 - Exchange transaction charges: NSE revised on 27 Feb 2026 (circular NSE/FA/73061); the old figure I saw was Rs 35.03 per lakh of premium (2024), so **not current: read the circular**.

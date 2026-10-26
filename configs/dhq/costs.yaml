@@ -3,16 +3,20 @@
 # Flip a row to true only after reading the official source named in `to_check`, and record the date.
 brokerage_per_order:
   - {from: 2016-01-01, value: 20, verified: false, source: "assumption: flat Rs 20 per order (discount broker)", to_check: "the broker the team would actually use"}
-exchange_pct:   # NSE transaction charge on option premium turnover
-  - {from: 2016-01-01, value: 0.0003503, verified: false, source: "news article on the 2024 revision: Rs 35.03 per lakh of premium", to_check: "NSE circular NSE/FA/73061 (27 Feb 2026) and the earlier circulars; the rate has changed over time"}
-sebi_pct:       # SEBI turnover fee, Rs 10 per crore
-  - {from: 2016-01-01, value: 0.000001, verified: false, source: "recalled: Rs 10 per crore", to_check: "SEBI circular on turnover fees"}
+exchange_pct:   # NSE transaction charge + IPFT contribution on option premium turnover, each side
+  - {from: 2016-01-01, value: 0.00038030, verified: false, source: "derived from NSE/FA/73061: Rs 3,553 per crore plus the Rs 250.01 per crore reduction made in the 24 Mar 2023 circular NSE/FA/56129; volume slabs applied before 27 Sep 2024 so a member's real rate varied", to_check: "NSE/FA/56129 (24 Mar 2023) and the older slab circulars"}
+  - {from: 2023-04-01, value: 0.00035530, verified: false, source: "NSE/FA/73061 gives the outflow 'existing' on 27 Feb 2026 (Rs 3,503 + Rs 50 IPFT per crore); the slab structure before 27 Sep 2024 means this may not apply to each member", to_check: "NSE/FA/64323 (27 Sep 2024) for the effective date of the uniform structure"}
+  - {from: 2026-03-01, value: 0.00035530, verified: true, source: "NSE circular NSE/FA/73061 dated 27 Feb 2026, effective 1 Mar 2026: Rs 3,552.99 transaction charge + Rs 0.01 IPFT = Rs 3,553 per crore of premium, each side (read 26 Oct 2026)", to_check: "none"}
+sebi_pct:       # SEBI turnover fee, Rs 10 per crore, on purchases and sales
+  - {from: 2016-01-01, value: 0.000001, verified: true, source: "NSE investor page 'SEBI Turnover Fees, STT and Other levies' (read 26 Oct 2026): 0.0001% of the price at which securities are purchased or sold (Rs 10 per crore); the page gives the current rate, history before 2019 not checked", to_check: "SEBI notification if the 2016-2018 rate matters"}
 stamp_buy_pct:  # stamp duty on option premium, buy side
-  - {from: 2016-10-01, value: 0.00003, verified: false, source: "recalled: 0.003% uniform stamp duty since 1 Jul 2020", to_check: "Indian Stamp Act notification; state rates before July 2020 differed"}
-stt_sell_pct:   # STT on sale of options, % of premium
-  - {from: 2016-01-01, value: 0.0005, verified: false, source: "recalled; history before Oct 2024 not checked", to_check: "Finance Act schedules for each year"}
-  - {from: 2024-10-01, value: 0.001, verified: false, source: "news coverage of Budget 2026 says the rate was 0.1% before April 2026", to_check: "Finance (No. 2) Act 2024 and income-tax portal"}
-  - {from: 2026-04-01, value: 0.0015, verified: false, source: "news coverage of Budget 2026 (finnovate, icicidirect, 5paisa)", to_check: "Finance Act 2026 / Finance Bill clause 143"}
+  - {from: 2016-10-01, value: 0.00003, verified: false, source: "state-wise rates applied before 1 Jul 2020; 0.003% assumed for this period", to_check: "state stamp rates 2016-2020, only if they change a result"}
+  - {from: 2020-07-01, value: 0.00003, verified: true, source: "NSE investor page (read 26 Oct 2026): Derivatives - Equity Options 0.003%, payable by the buyer; effective date 1 Jul 2020 from secondary coverage of the Indian Stamp Act amendment", to_check: "Indian Stamp Act notification for the exact effective date"}
+stt_sell_pct:   # STT on sale of options, % of premium (the seller pays)
+  - {from: 2016-06-01, value: 0.0005, verified: true, source: "NSE/FATAX/32385 (16 May 2016): 0.017% -> 0.05% with effect from 1 Jun 2016; NSE/FATAX/43604 (19 Feb 2020) still 0.05%", to_check: "none"}
+  - {from: 2023-04-01, value: 0.000625, verified: true, source: "NSE/FATAX/56235 (1 Apr 2023): 0.0625% (up to 31 Mar 2023: 0.05%)", to_check: "none"}
+  - {from: 2024-10-01, value: 0.001, verified: true, source: "NSE/FATAX/63809 (9 Sep 2024): 0.10% w.e.f. 1 Oct 2024 (up to 30 Sep 2024: 0.0625%)", to_check: "none"}
+  - {from: 2026-04-01, value: 0.0015, verified: true, source: "NSE/FATAX/73524 (31 Mar 2026): 0.15% w.e.f. 1 Apr 2026 (up to 31 Mar 2026: 0.10%)", to_check: "none"}
 gst_pct:        # GST on brokerage, exchange and SEBI fees (service tax of about 15% before July 2017)
   - {from: 2016-01-01, value: 0.15, verified: false, source: "recalled: service tax", to_check: "service tax history 2016-17"}
   - {from: 2017-07-01, value: 0.18, verified: false, source: "recalled: GST 18% on financial services", to_check: "GST notification"}

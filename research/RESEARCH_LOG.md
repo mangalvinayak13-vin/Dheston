@@ -20,3 +20,7 @@ Trial counter (feeds the deflated Sharpe ratio). **Current floor: N = 50** (see 
 - Known-answer tests pass: three hand-calculated trades match to the paisa (net total Rs 580.09 on test rates, not real rates); zero signal makes no trades; decision-day and post-exit prices never used.
 - Mutation check: moving entry to the decision day made 5 engine tests fail, then restored.
 - New model trials: 0 (N stays 53).
+
+## 2026-10-26, cost rates verified against primary sources
+- Read NSE circulars FA/73061, FATAX/73524, 63809, 56235, 32385, 43604 and NSE's investor levies page; STT history, exchange charge from 1 Mar 2026, SEBI fee and stamp duty are now `verified: true` in `configs/dhq/costs.yaml` with the source named per row. Tests pin the STT history and the 2026 exchange charge (33 dhq tests pass).
+- Started the full raw-data download (2016-10 to 2026-10-23, free NSE archive files, workers 3, to the permanent clone `data/nse_index`, about 0.5 GB expected, under the 2 GB limit); manifest to be written when complete.

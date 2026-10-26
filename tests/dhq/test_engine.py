@@ -81,6 +81,18 @@ def test_horizon_two_exits_two_days_after_entry():
     assert res.trades.iloc[0]["gross_pnl"] == D("2250")        # (130-100) * 75
 
 
+def test_no_fill_on_a_day_the_contract_did_not_trade():
+    """Zero-volume contract-days carry a stale settlement-style close (research/DATA_QUALITY.md): a fill there would use a price nobody traded."""
+    p = prices({"A": [90, 100, 110, 0, 0], "B": [60, 50, 40, 0, 0]})
+    p["volume"] = 10
+    p.loc[(p["contract"] == "A") & (p["date"] == DAYS[1]), "volume"] = 0       # A did not trade on the entry day
+    p.loc[(p["contract"] == "B") & (p["date"] == DAYS[2]), "volume"] = 0       # B did not trade on the exit day
+    s = signals([(DAYS[0], "A", +1, 1), (DAYS[0], "B", +1, 1)])
+    res = run(s, p, DAYS, 75, R, 1)
+    assert len(res.trades) == 0
+    assert dict(zip(res.unfilled["contract"], res.unfilled["reason"])) == {"A": "no traded price at entry", "B": "no traded price at exit"}
+
+
 def test_unverified_rates_put_a_warning_in_the_result():
     from dataclasses import replace
     p = prices({"A": [90, 100, 110, 0, 0]})

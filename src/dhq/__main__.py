@@ -18,7 +18,31 @@ def main(argv=None) -> int:
     mf.add_argument("--write", action="store_true")
     vf = sub.add_parser("verify-manifest", help="report changed, missing and added files against <dir>/MANIFEST.json")
     vf.add_argument("--dir", default="data/nse_index")
+    qp = sub.add_parser("quality", help="data-quality counts over the whole raw store, per year, written to --out")
+    qp.add_argument("--dir", default="data/nse_index")
+    qp.add_argument("--out", default="research/data_quality.json")
     args = ap.parse_args(argv)
+    if args.cmd == "quality":
+        import json
+        from collections import defaultdict
+        from pathlib import Path
+        from .data.contracts import load_day, trading_calendar
+        from .data.quality import quality_report
+        d, per_year = Path(args.dir), defaultdict(lambda: defaultdict(int))
+        days = trading_calendar(d)
+        for day in days:
+            q = quality_report(load_day(d / f"{day.isoformat()}.csv"))
+            for k, v in q.items():
+                per_year[str(day.year)][k] += v
+            per_year[str(day.year)]["days"] += 1
+        total = defaultdict(int)
+        for y in per_year.values():
+            for k, v in y.items():
+                total[k] += v
+        out = {"first_day": days[0].isoformat(), "last_day": days[-1].isoformat(), "total": dict(total), "per_year": {y: dict(v) for y, v in sorted(per_year.items())}}
+        Path(args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
+        print(json.dumps(out["total"]))
+        return 0
     if args.cmd == "manifest":
         from pathlib import Path
         from .data.ingest import build_manifest, manifest_hash, write_manifest

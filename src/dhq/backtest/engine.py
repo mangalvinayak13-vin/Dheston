@@ -42,10 +42,13 @@ def run(signals: pd.DataFrame, prices: pd.DataFrame, calendar: list, lot_size: i
         raise ValueError("horizon must be at least 1 day")
     days = sorted(calendar)
     index = {d: i for i, d in enumerate(days)}
-    lookup = {}
-    for d, c, p in zip(prices["date"], prices["contract"], prices["close"]):
+    lookup, untraded = {}, set()
+    volumes = prices["volume"] if "volume" in prices.columns else [None] * len(prices)
+    for d, c, p, v in zip(prices["date"], prices["contract"], prices["close"], volumes):
         if pd.notna(p):
             lookup[(d, c)] = D(str(p))
+            if v is not None and not v > 0:       # zero volume = stale settlement-style close, not a traded price
+                untraded.add((d, c))
     notes = [] if rates.verified else ["WARNING: some cost rates are not yet verified against official sources; results are provisional"]
 
     rows, unfilled = [], []
@@ -66,8 +69,14 @@ def run(signals: pd.DataFrame, prices: pd.DataFrame, calendar: list, lot_size: i
         if p_in is None:
             unfilled.append((sig.date, sig.contract, "no entry price"))
             continue
+        if (entry_day, sig.contract) in untraded:
+            unfilled.append((sig.date, sig.contract, "no traded price at entry"))
+            continue
         if p_out is None:
             unfilled.append((sig.date, sig.contract, "no exit price"))
+            continue
+        if (exit_day, sig.contract) in untraded:
+            unfilled.append((sig.date, sig.contract, "no traded price at exit"))
             continue
         units = int(sig.lots) * lot_size
         side_in, side_out = ("buy", "sell") if sig.direction == 1 else ("sell", "buy")

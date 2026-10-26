@@ -23,4 +23,6 @@ Trial counter (feeds the deflated Sharpe ratio). **Current floor: N = 50** (see 
 
 ## 2026-10-26, cost rates verified against primary sources
 - Read NSE circulars FA/73061, FATAX/73524, 63809, 56235, 32385, 43604 and NSE's investor levies page; STT history, exchange charge from 1 Mar 2026, SEBI fee and stamp duty are now `verified: true` in `configs/dhq/costs.yaml` with the source named per row. Tests pin the STT history and the 2026 exchange charge (33 dhq tests pass).
+- Full raw store complete: 2,482 trading days, 519 MB, manifest hash 705b3b9a13e990250c45aa5c8eb9da66ba2fbd45cd3883ba049d186e878c426a (identical on two runs). Data-quality report in DATA_QUALITY.md / data_quality.json: all integrity counts zero; only 29.0% of 5.28M contract-days traded (10.5% in 2016 to 58.8% in 2025). Engine now refuses fills on zero-volume days (tested). 42 dhq tests.
+- v0 rebuild started 21:01 (surfaces, then jump-model walk-forward and forecast variants, 6 workers via a temporary config copy `configs/nifty_w6.yaml` in the permanent clone; reproduces existing results, adds 0 trials).
 - Started the full raw-data download (2016-10 to 2026-10-23, free NSE archive files, workers 3, to the permanent clone `data/nse_index`, about 0.5 GB expected, under the 2 GB limit); manifest to be written when complete.

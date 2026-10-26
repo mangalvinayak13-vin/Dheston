@@ -1,0 +1,126 @@
+{
+ "first_day": "2016-10-03",
+ "last_day": "2026-10-23",
+ "total": {
+  "rows": 5276317,
+  "rows_traded": 1530457,
+  "duplicate_contract_days": 0,
+  "nonpositive_close": 0,
+  "close_outside_high_low": 0,
+  "traded_zero_volume": 3745860,
+  "expired_before_trade_date": 0,
+  "days": 2482
+ },
+ "per_year": {
+  "2016": {
+   "rows": 126678,
+   "rows_traded": 13308,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 113370,
+   "expired_before_trade_date": 0,
+   "days": 61
+  },
+  "2017": {
+   "rows": 527414,
+   "rows_traded": 55774,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 471640,
+   "expired_before_trade_date": 0,
+   "days": 248
+  },
+  "2018": {
+   "rows": 566450,
+   "rows_traded": 62844,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 503606,
+   "expired_before_trade_date": 0,
+   "days": 246
+  },
+  "2019": {
+   "rows": 770090,
+   "rows_traded": 80807,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 689283,
+   "expired_before_trade_date": 0,
+   "days": 244
+  },
+  "2020": {
+   "rows": 731639,
+   "rows_traded": 119926,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 611713,
+   "expired_before_trade_date": 0,
+   "days": 250
+  },
+  "2021": {
+   "rows": 510565,
+   "rows_traded": 157140,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 353425,
+   "expired_before_trade_date": 0,
+   "days": 247
+  },
+  "2022": {
+   "rows": 562041,
+   "rows_traded": 209037,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 353004,
+   "expired_before_trade_date": 0,
+   "days": 248
+  },
+  "2023": {
+   "rows": 339069,
+   "rows_traded": 177522,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 161547,
+   "expired_before_trade_date": 0,
+   "days": 245
+  },
+  "2024": {
+   "rows": 394150,
+   "rows_traded": 214263,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 179887,
+   "expired_before_trade_date": 0,
+   "days": 246
+  },
+  "2025": {
+   "rows": 394283,
+   "rows_traded": 231973,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 162310,
+   "expired_before_trade_date": 0,
+   "days": 248
+  },
+  "2026": {
+   "rows": 353938,
+   "rows_traded": 207863,
+   "duplicate_contract_days": 0,
+   "nonpositive_close": 0,
+   "close_outside_high_low": 0,
+   "traded_zero_volume": 146075,
+   "expired_before_trade_date": 0,
+   "days": 199
+  }
+ }
+}

@@ -68,7 +68,7 @@ python -m dh2.demo                                           # the headline resu
 python -m dh2.run_all --config configs/nifty.yaml --list     # every stage: cached or missing, estimated cost
 python -m dh2.run_all --config configs/nifty.yaml            # one command: everything the cached data allows (stages with outputs are skipped)
 python3 -m dh2.fetch_nse --start 2025-01-02 --end 2025-04-30 # first, only on a bare clone: the 79 small NSE files the demo window needs (needs internet; the full 10 years are about 0.5 GB)
-python -m dh2.run_all --config configs/nifty.yaml --quick    # demo-scale run (about 5.3 minutes on 2 cores), writes only to results_quick/
+python -m dh2.run_all --config configs/nifty.yaml --quick    # demo-scale run (5 to 10 minutes on 2 cores: 5.3 on an idle machine, 9.4 measured on a fresh clone with other jobs running), writes only to results_quick/
 python3 -m pytest -q                                         # the fast suite: on a bare clone 171 passed, 14 skipped (they need cached data), 2 expected failures, 14 slow ones deselected (pytest.ini; with all cached data present 172+ pass); the slow ones: python3 -m pytest -m slow
 ```
 

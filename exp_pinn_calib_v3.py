@@ -308,11 +308,13 @@ def report(model: str, synthetic: bool) -> None:
     fr, _ = load_frozen(model, synthetic)
     if any(r.get("frozen") != [fr["surrogate"], fr["config_name"]] for r in res.values()):
         raise SystemExit("some test results come from another frozen choice: run the test stage again")
+    sur = load_surrogate(fr["surrogate"], model)                        # only its box is used: is the best solution where the network was trained?
     methods = ("accel", "exact4_fd", "exact4_conv")
     rows = []
     for day, rec in sorted(res.items()):
         rc_stage = ref[day]["cost"] if day in ref else np.inf
         rc = min([rc_stage] + [rec[m]["cost"] for m in methods])
+        u_best = min(([(ref[day]["cost"], ref[day]["u"])] if day in ref else []) + [(rec[m]["cost"], rec[m]["u"]) for m in methods], key=lambda c: c[0])[1]
         row = {"day": day, "n_quotes": rec["n"], "n_expiries": rec["n_exp"], "ref_cost": rc, "ref_stage_cost": rc_stage,
                "ref_rmse": ref[day]["rmse"] if day in ref else np.nan}
         for m in methods:
@@ -322,6 +324,7 @@ def report(model: str, synthetic: bool) -> None:
         row["best_from_accel"] = rec["accel"].get("best_from", "")
         cs, ce = rec["accel"].get("cost_sur", np.nan), rec["accel"].get("cost_extra", np.nan)     # diagnostic: the surrogate candidates without the exact starts
         row["log_ratio_accel_surrogate_alone"] = row["log_ratio_accel"] + np.log(cs / np.fmin(cs, ce)) if np.isfinite(cs) else np.nan
+        row["best_in_box"] = bool(CP.in_box(np.asarray(u_best, float), sur)[0])
         rows.append(row)
     d = pd.DataFrame(rows)
     d.to_csv(out / f"per_day_{model}.csv", index=False)
@@ -342,6 +345,7 @@ def report(model: str, synthetic: bool) -> None:
                  ("share_surrogate_alone_within_0.1pct", np.mean(sa <= np.log(1.001)) if len(sa) else np.nan),
                  ("share_surrogate_alone_within_1pct", np.mean(sa <= np.log(1.01)) if len(sa) else np.nan)):
         qt[k] = np.where(qt.method == "accel", float(v), np.nan)
+    qt["share_best_outside_box"] = np.where(qt.method == "accel", float(1.0 - np.mean(d.best_in_box)), np.nan)
     qt.to_csv(out / f"quality_{model}.csv", index=False)
     a = qt[qt.method == "accel"].iloc[0]
     verdict = {"mean_log_ratio": bool(a.mean_log_ratio <= TARGETS["mean_log_ratio_max"]),

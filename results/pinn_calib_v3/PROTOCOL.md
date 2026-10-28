@@ -42,7 +42,9 @@ Driver: `exp_pinn_calib_v3.py`. Code: `dh2/calib_pinn.py` (QUALITY, QUALITY_J), 
 * Clarification (2026-10-28, still before any real-data run): share_best_from_surrogate counts a day for the surrogate when a surrogate-started candidate
   reaches the best cost to within a relative 1e-8. The same optimum reached from both kinds of start differs only by rounding (about 1e-11), and the first
   synthetic day was otherwise credited to the exact starts. Added diagnostic, exploratory and never used to choose: the surrogate candidates alone
-  (mean log ratio, shares within 0.1% and 1%), which separates the network's contribution from the exact starts'.
+  (mean log ratio, shares within 0.1% and 1%), which separates the network's contribution from the exact starts'. Also exploratory: the share of days
+  whose best solution lies outside the network's box (share_best_outside_box). On one synthetic day the best solution had rho1 = 0.90 and
+  kappa2 = 23, outside the box, where the network's cost was 9% too high; the global stage cannot reach such a solution, the exact starts did.
 
 ## Targets (pass / fail, reported either way)
 * accel: mean log(cost / reference) <= 0.001; at least 95% of test days within 0.1% of the reference; no day more than 1% worse.

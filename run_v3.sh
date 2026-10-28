@@ -12,6 +12,7 @@
 #   bash run_v3.sh wide-eval      # acceptance of the wide ensemble: real held-out chains, validity sets, jump mixing on every development day
 #   bash run_v3.sh calib dh       # v3 calibration study of the diffusion model: reference, design, test, report
 #   bash run_v3.sh calib dhj      # the same for the jump model (headline model)
+#   bash run_v3.sh forecast dhj   # end-to-end: next-day forecasts from independent daily fits by each method (118 days; add 'all' for every day)
 #   bash run_v3.sh synthetic      # the container version of the study on synthetic surfaces (no NSE data needed)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -39,6 +40,12 @@ case "${1:-}" in
     for st in reference design test report; do
       $PY exp_pinn_calib_v3.py "$st" --model "$m"
     done ;;
+  forecast)
+    m=${2:-dhj}; days=${3:-sample}               # 'sample' = the 118 paired test days; 'all' = every consecutive test pair (about a day of compute per method)
+    for meth in accel exact4_conv exact4_fd; do
+      $PY exp_forecast_v3.py run --model "$m" --method "$meth" --days "$days"
+    done
+    $PY exp_forecast_v3.py report --model "$m" ;;
   synthetic)
     for m in dh dhj; do
       for st in reference design test report; do
@@ -46,5 +53,5 @@ case "${1:-}" in
       done
     done ;;
   *)
-    sed -n '2,17p' "$0"; exit 1 ;;
+    sed -n '2,18p' "$0"; exit 1 ;;
 esac

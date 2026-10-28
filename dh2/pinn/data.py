@@ -166,9 +166,10 @@ def sample_x(theta, v1, v2, tau, rng: np.random.Generator, x_max: float = X_MAX)
 
 
 def sample_inputs(n: int, dom: dict, rng: np.random.Generator, p_emp: float = 0.5, source: str = "train") -> dict:
+    """Maturity and moneyness ranges come from the domain (the module constants for the box of results/pinn; wider for dh2/pinn2/wide.py)."""
     theta, v1, v2 = sample_params(n, dom, rng, p_emp, source)
-    tau = sample_tau(n, rng)
-    x = sample_x(theta, v1, v2, tau, rng)
+    tau = sample_tau(n, rng, dom.get("tau_lo", TAU_MIN), dom.get("tau_hi", TAU_MAX))
+    x = sample_x(theta, v1, v2, tau, rng, dom.get("x_max", X_MAX))
     return {"x": x, "v1": v1, "v2": v2, "tau": tau, "theta": theta}
 
 
@@ -331,7 +332,7 @@ def make_dataset(n: int, dom: dict, seed: int, n_x_per: int = 8, p_emp: float = 
     rng = np.random.default_rng(seed)
     k = n // n_x_per
     theta, v1, v2 = sample_params(k, dom, rng, p_emp)
-    tau = sample_tau(k, rng)
+    tau = sample_tau(k, rng, dom.get("tau_lo", TAU_MIN), dom.get("tau_hi", TAU_MAX))
     th_r = np.repeat(theta, n_x_per, 0); v1_r = np.repeat(v1, n_x_per); v2_r = np.repeat(v2, n_x_per); tau_r = np.repeat(tau, n_x_per)
-    x = sample_x(th_r, v1_r, v2_r, tau_r, rng)
+    x = sample_x(th_r, v1_r, v2_r, tau_r, rng, dom.get("x_max", X_MAX))
     return make_labels({"x": x, "v1": v1_r, "v2": v2_r, "tau": tau_r, "theta": th_r}, n_x_per, backend=backend)

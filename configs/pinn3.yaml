@@ -1,0 +1,36 @@
+# The wide-box Double Heston surrogate (plan Step 4): domain dh2/pinn2/wide.py, driver dh2/pinn2/final_wide.py, protocol results/pinn_wide/PROTOCOL.md.
+# Network, loss and optimiser are the results/pinn2 recipe (results/pinn2/chosen.json, key `recipe`); only the domain, the labels and the length change.
+
+domain:                         # union of the development-period diffusion fits (results/pinn/domain.json) and jump-model fits' diffusion parts (before 2022)
+  margin: 1.25                  # as results/pinn: x margin on positive parameters, +-rho_margin on correlations, clipped to the calibrator's bounds
+  rho_margin: 0.05
+  holdout_frac: 0.2             # last 20% of each source's development days never enter training
+  tau_min_days: 1
+  tau_max: 2.0                  # results/pinn: 0.6 (9.6% of fit quotes beyond it); check the share beyond 2.0 on the Mac (final_wide.py domain prints it)
+  x_max: 1.0                    # results/pinn: 0.30.  Wider so the jump mixing sees the network where the jump density puts mass (quotes: |ln K/F| <= 0.22)
+  v_range: [0.0016, 0.36]
+  p_emp: 0.5                    # share of sampled parameter sets that are jittered development sets (rest: log-uniform in the box)
+
+data:
+  n_x_per: 8
+  n_train: 1000000              # results/pinn2: 4M with the same sampler was worse at 30k and 100k steps; raise only if the probe below says so
+  n_val: 24000
+  seed_train: 5000              # new seeds (results/pinn: 1000 / 2000 / 2001; results/pinn2 big labels: 3001-3003)
+  seed_val: 6000
+
+train:
+  recipe: hybrid_r3             # results/pinn2/chosen.json: differential ANN + PDE term (huber, curriculum), 512x4, lr 2e-3 -> 1e-4, batch 1024
+  steps: 400000                 # results/pinn2: 400k + EMA was the most accurate (0.0085 single, 0.0060 3-seed ensemble)
+  ema_decay: 0.999
+  seeds: [0, 1, 2]
+  eval_every: 10000
+
+probe:                          # pre-registered ablation (results/pinn_wide/PROTOCOL.md): exact structural sensitivities in the loss, development set only
+  steps: 30000
+  seed: 0
+  lam_sens: [0.0, 0.003]        # 0 = the recipe as is; 0.003 = the weight results/pinn2 chose for the first-order derivative term
+
+accept:                         # pre-registered acceptance of the wide ensemble (results/pinn_wide/PROTOCOL.md)
+  real_heldout_mean_max_ratio: 1.25    # mean IV error on the 2021 real held-out chains <= 1.25 x the current 400k hybrid ensemble (0.0060)
+  validity_W_in_box_mean_max: 0.03     # results/pinn2/validity set W, points inside the NEW box
+  dhj_mixing_mean_max: 0.03            # exp_jumpmix_check.py part B with the wide ensemble, all development jump-model days

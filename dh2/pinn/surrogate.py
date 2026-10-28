@@ -118,3 +118,35 @@ class Surrogate:
             f = F / float(S)
             out["delta_S"] = f * out["delta_F"]; out["gamma_S"] = f * f * out["gamma_F"]
         return out
+
+
+class _MeanNet(torch.nn.Module):
+    """The average of several networks of the same domain: forward and correction are the members' means (so autograd works through it)."""
+
+    def __init__(self, members):
+        super().__init__()
+        self.members = torch.nn.ModuleList(members)
+
+    def forward(self, x, v1, v2, tau, th):
+        return torch.stack([m(x, v1, v2, tau, th) for m in self.members]).mean(0)
+
+    def correction(self, x, v1, v2, tau, th):
+        return torch.stack([m.correction(x, v1, v2, tau, th) for m in self.members]).mean(0)
+
+
+class EnsembleSurrogate(Surrogate):
+    """A seed ensemble behind the Surrogate API: the price is the mean of the members' prices.  results/pinn2/uncertainty/README.md: a 3-seed
+    ensemble cuts the held-out error far more than any single-network change (400k hybrid: 0.0085 single, 0.0060 ensemble), so the
+    calibration uses ensembles.  All members must share one training domain (checked)."""
+
+    @classmethod
+    def load(cls, paths, device: str = "cpu") -> "EnsembleSurrogate":
+        from dh2.pinn2.model2 import load_surrogate               # lazy: dh2.pinn2.model2 imports this module
+        subs = [load_surrogate(p) for p in paths]
+        d0 = subs[0].domain
+        for s in subs[1:]:
+            for k in ("theta_lo", "theta_hi", "v_lo", "v_hi", "tau_lo", "tau_hi", "x_max"):
+                if not np.allclose(np.asarray(s.domain[k], float), np.asarray(d0[k], float)):
+                    raise ValueError(f"ensemble members disagree on the domain ({k})")
+        ens = cls(_MeanNet([s.model for s in subs]), d0, {"members": [str(p) for p in paths]}, device)
+        return ens

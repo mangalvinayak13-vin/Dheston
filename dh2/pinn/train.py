@@ -124,7 +124,7 @@ def _bc_inputs(n: int, dom: dict, rng) -> dict:
     a["x"][:half] = np.clip(a["x"][:half], -4.0, 4.0)
     a["v1"][half:] = np.exp(rng.uniform(np.log(50.0), np.log(500.0), n - half))
     a["v2"][half:] = np.exp(rng.uniform(np.log(50.0), np.log(500.0), n - half))
-    a["tau"][half:] = rng.uniform(0.1, D.TAU_MAX, n - half)
+    a["tau"][half:] = rng.uniform(0.1, dom.get("tau_hi", D.TAU_MAX), n - half)
     return a
 
 

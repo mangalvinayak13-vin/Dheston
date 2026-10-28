@@ -22,6 +22,7 @@ from scipy.optimize import least_squares
 
 torch.set_num_threads(2)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dh2 import calib, calib_pinn as CP, models as M
 from dh2.data import Surface, black_iv, black_vega
 from dh2.pinn.surrogate import Surrogate
@@ -187,3 +188,69 @@ def test_instrumented_baseline_equals_calib_fit_day(surf):
     b = calib.fit_day("dh", surf, n_starts=2, seed=4, max_nfev=15)
     assert abs(a["cost"] - b["cost"]) < 1e-9 and np.allclose(a["u"], b["u"])
     assert a["n_exact_calls"] >= sum(r["nfev"] for r in a["runs"]) and a["t_total"] > 0
+
+
+# ------------------------------------------------------------------ quality-first additions (results/pinn_calib_v3/PROTOCOL.md)
+U_OUT = np.array([0.012, 0.8, 0.02, 0.4, -0.6, 0.01, 5.2, 0.015, 0.6, -0.4])      # xi2 = 0.6: OUTSIDE the surrogates' box (xi2 >= 1.486)
+
+
+def noisy(surf, sd=0.3, seed=0):
+    """The surface with implied-vol noise of sd vol points (as price noise through vega): a fit no longer reaches cost 0."""
+    rng = np.random.default_rng(seed)
+    return replace(surf, price=surf.price + rng.normal(0.0, sd, surf.n) * surf.vega)
+
+
+def test_exact_jacobian_polish_is_never_worse_than_finite_differences(surf, idx):
+    s = noisy(surf)
+    rng = np.random.default_rng(5)
+    lo, hi = (np.array(b) for b in calib.BOUNDS["dh"])
+    for _ in range(3):
+        u0 = calib.clip("dh", lo + rng.uniform(0.05, 0.9, 10) * (hi - lo))
+        fd = CP.polish(s, idx, u0, 120)
+        ex = CP.polish(s, idx, u0, 400, jac="exact", tol=1e-12)
+        assert ex["cost"] <= fd["cost"] * (1 + 1e-6) + 1e-9 and ex["n_jac_calls"] >= 1
+        assert abs(ex["cost"] - CP.exact_cost(ex["u"], s, idx)) < 1e-9
+
+
+def test_box_guard_fires_when_the_optimum_is_outside_the_box(sur):
+    s = noisy(synthetic_surface(U_OUT), sd=0.1)
+    ix = M.thin(s, 14)
+    assert not CP.in_box(U_OUT, sur)[0]
+    plain = CP.fit_day_pinn(sur, s, FAST)
+    guarded = CP.fit_day_pinn(sur, s, replace(FAST, box_guard=True))
+    assert guarded["box_limited"] and guarded["n_guard_starts"] > 0
+    assert guarded["cost"] <= plain["cost"] + 1e-9                                     # extra exact starts can only help
+    assert guarded["cost"] <= CP.fit_day_exact(s, n_starts=4)["cost"] * 1.01 + 1e-9    # and reach the exact recipe's cost
+
+
+def test_reference_fit_is_at_least_as_good_as_the_exact_recipe(surf):
+    s = noisy(surf, seed=2)
+    ref = CP.fit_day_reference(s, n_sobol=4, extra_starts=[U_TRUE])
+    ex = CP.fit_day_exact(s, n_starts=4)
+    assert ref["cost"] <= ex["cost"] * (1 + 1e-6) + 1e-9 and ref["n_starts"] == 4 + 4 + 1
+
+
+def test_day_seed_varies_the_starts_from_day_to_day(sur, surf, idx):
+    a = CP.fit_day_pinn(sur, surf, replace(FAST, day_seed=True))
+    b = CP.fit_day_pinn(sur, replace(surf, day=date(2025, 3, 21)), replace(FAST, day_seed=True))
+    assert not np.allclose(a["u_sur"], b["u_sur"])
+
+
+def test_jump_model_accelerated_fit_includes_the_exact_recipe(sur):
+    """dhj through the Merton mixing of the shipped diffusion surrogate, on a noisy surface priced by the exact jump pricer.  With exact_starts the
+    polish set contains the exact recipe's starts, polished the same way, so the accelerated fit is never worse than that recipe (the surrogate's
+    candidates can only add basins).  A small global stage alone is NOT enough for 13 parameters: that is what exact_starts is for."""
+    from dh2.pinn2.jumpmix import JumpMixSurrogate
+    from test_pricegrad import surface as jsurface
+    xj = np.array([0.012, 0.8, 0.03, 0.35, -0.7, 0.01, 6.0, 0.015, 1.8, -0.45, 0.6, -0.08, 0.15])
+    s = noisy(jsurface("dhj", xj, T_days=(5, 12, 33, 68, 124, 250)), sd=0.2, seed=4)
+    ix = M.thin(s, 14)
+    jm = JumpMixSurrogate(sur)
+    obj = CP.SurrogateObjective(jm, s, ix)
+    r, J = obj.eval(calib.from_phys("dhj", xj)[None])
+    assert J.shape == (1, obj.n, 13) and np.isfinite(J).all()
+    cfg = replace(FAST, n_starts=16, keep=(4,), polish_jac="exact", polish_tol=1e-10, polish_nfev=300, exact_starts=4)
+    f = CP.fit_day_pinn(jm, s, cfg)
+    ex = CP.fit_day_exact(s, n_starts=4, seed=cfg.seed, model="dhj", jac="exact", tol=1e-10, max_nfev=300)
+    assert f["cost"] <= ex["cost"] + 1e-9 and f["best_from"] in ("surrogate", "extra")
+    assert CP.score(f["u"], s, ix, "dhj")["rmse"] < 0.5

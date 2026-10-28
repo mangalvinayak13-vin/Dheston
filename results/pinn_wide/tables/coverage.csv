@@ -1,0 +1,4 @@
+fits,days,inside_old_box,inside_wide_box
+dhj dev,1256,0.12818471337579618,1.0
+dhj test,1174,0.282793867120954,0.9914821124361158
+dh dev (train+holdout),1256,1.0,1.0

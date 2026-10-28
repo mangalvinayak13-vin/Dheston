@@ -1,6 +1,9 @@
 """Check of the Merton mixing (dh2/pinn2/jumpmix.py) on every fitted jump-model day (outputs/parameters_dhj_main.csv, 2,430 days).
 
-    python3 exp_jumpmix_check.py [--limit N] [--workers 4] [--ckpts GLOB --tag NAME]   -> results/pinn_jumpmix/{per_day, summary}[_NAME].csv
+    python3 exp_jumpmix_check.py [--limit N] [--workers 4] [--ckpts GLOB --tag NAME] [--max-minutes M]   -> results/pinn_jumpmix/{per_day, summary}[_NAME].csv
+
+Every finished day is cached in results/pinn_jumpmix/_cache/days[_NAME]/, so a stopped run (--max-minutes, or killed) continues where it left off.
+All 2,430 days cost about 5 CPU hours, nearly all of it the independent COS pricer of Part A on the correction grid.
 
 Part A, the quadrature alone: the mixing with the EXACT diffusion pricer plugged in (ExactDiffusion, COS backend) against the exact jump-model
 price (dh2/cos.py with the same Merton term).  Both sides are the same independent COS pricer, so the difference is the mixing's own error
@@ -17,6 +20,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
 from pathlib import Path
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -78,7 +82,7 @@ def check_day(args):
             err, otm = _errors(um, ue, tau)
             for k in range(len(X)):
                 recs.append(("B", row.date, tau, X[k], otm[k], err[k]))
-    return recs
+    return i, recs
 
 
 def summarise(df: pd.DataFrame) -> pd.DataFrame:
@@ -103,6 +107,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--ckpts", default="", help="glob of the ensemble's checkpoints, relative to the repository root")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--max-minutes", type=float, default=0.0, help="stop cleanly after this long; a rerun continues from the per-day cache")
     a = ap.parse_args()
     if a.ckpts:
         os.environ["JUMPMIX_CKPTS"] = a.ckpts
@@ -110,17 +115,36 @@ def main():
     prm = pd.read_csv(ROOT / "outputs" / "parameters_dhj_main.csv")
     if a.limit:
         prm = prm.iloc[np.linspace(0, len(prm) - 1, a.limit).round().astype(int)]
-    jobs = list(prm.iterrows())
-    if a.workers > 1:
+    tag = (f"_limit{a.limit}" if a.limit else "") + (f"_{a.tag}" if a.tag else "")
+    cache = OUT / "_cache" / f"days{tag}"                                # one file per day: a stopped run loses only the days in flight
+    cache.mkdir(parents=True, exist_ok=True)
+    jobs = [(i, row) for i, row in prm.iterrows() if not (cache / f"{i}.pkl").exists()]
+    print(f"{len(prm) - len(jobs)} of {len(prm)} days cached, {len(jobs)} to do", flush=True)
+    t0, n_done, stopped = time.perf_counter(), 0, False
+    pool = None
+    if a.workers > 1 and jobs:
         from multiprocessing import Pool
-        with Pool(a.workers) as p:
-            res = p.map(check_day, jobs, chunksize=4)
-    else:
-        res = [check_day(j) for j in jobs]
+        pool = Pool(a.workers)
+    try:
+        for i, recs in (pool.imap_unordered(check_day, jobs) if pool else map(check_day, jobs)):
+            pd.to_pickle(recs, cache / f"{i}.tmp")
+            os.replace(cache / f"{i}.tmp", cache / f"{i}.pkl")
+            n_done += 1
+            el = time.perf_counter() - t0
+            if n_done % 50 == 0 or n_done == len(jobs):
+                print(f"{n_done} of {len(jobs)} days in {el / 60:.0f} min, about {el / n_done * (len(jobs) - n_done) / 60:.0f} min left", flush=True)
+            if a.max_minutes and el > 60 * a.max_minutes and n_done < len(jobs):
+                stopped = True
+                break
+    finally:
+        if pool:
+            pool.terminate()
+    if stopped:
+        print(f"stopped after {a.max_minutes:g} minutes with {len(jobs) - n_done} days left: run the same command again to continue", flush=True)
+        return
+    res = [pd.read_pickle(cache / f"{i}.pkl") for i in prm.index]
     df = pd.DataFrame([r for rr in res for r in rr], columns=["part", "date", "tau", "x", "otm", "err"])
     df["tau_days"] = (df.tau * 365).round().astype(int)
-    OUT.mkdir(parents=True, exist_ok=True)
-    tag = (f"_limit{a.limit}" if a.limit else "") + (f"_{a.tag}" if a.tag else "")
     per_day = df[df.otm >= FLOOR_RS1].groupby(["part", "date"]).err.max().unstack(0).add_prefix("max_err_")
     per_day.to_csv(OUT / f"per_day{tag}.csv")
     s = summarise(df)

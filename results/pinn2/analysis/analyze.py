@@ -1,7 +1,7 @@
 import os, sys
 for k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.environ[k]="1"
 from pathlib import Path
-ROOT=Path("<repo>"); sys.path.insert(0,str(ROOT)); os.chdir(ROOT)
+ROOT=Path(__file__).resolve().parents[3]; sys.path.insert(0,str(ROOT)); os.chdir(ROOT)
 import numpy as np, pandas as pd, torch
 torch.set_num_threads(1)
 from dh2.pinn import train as TR, validate as V, data as D

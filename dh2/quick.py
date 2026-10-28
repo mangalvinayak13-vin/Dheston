@@ -54,8 +54,12 @@ def read_demo_csv(path: Path) -> pd.DataFrame:
 
 
 def _surfaces(cfg):
-    from .data import load_all
+    from .data import RAW, load_all
     qc = cfg["quick"]
+    if not any(RAW.glob("*.csv")):
+        raise FileNotFoundError(
+            f"no NSE files in {RAW}. The raw data are not stored in git. For this demo window download only what it needs (about 80 small files):\n"
+            f"    python3 -m dh2.fetch_nse --start {qc['start']} --end {qc['end']}")
     return load_all(str(qc["start"]), str(qc["end"]))
 
 

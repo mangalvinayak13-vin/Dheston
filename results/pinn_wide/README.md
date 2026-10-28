@@ -13,9 +13,11 @@ jump model (the headline model) or long expiries:
 | jump model, development period (1,256 days) | 12.8% | **100%** |
 | jump model, test period (1,174 days; not used to build the box) | 28.3% | **99.1%** |
 | diffusion model, development period (1,256 days) | 100% | 100% |
+| diffusion model, 118 sampled test days (exact fits, `results/pinn_calib_hybrid400/params_exact.csv`; not used to build the box) | 83.9% | 92.4% |
 
 - The jump model's fast factor has a much lower vol-of-vol than the diffusion model's: median 0.86, against the old box's [1.486, 2.0]. Outside the old box, the 400k networks err by 5.4-6.0 vol points on average, and by 18-23 at low sigma2 (results/pinn2/validity400).
 - In the jump-model fits, dk = kappa2 - kappa1 sits on its upper bound (15) on 14% of days.
+- The 9 diffusion test days outside the wide box have rho1 on the calibrator's upper bound +0.98 (6 days, with xi1 on its bound 1.5) or rho2 above -0.0725 (3 days). The box was not widened after this count. The calibration's exact starts cover such days (`results/pinn_calib_v3/README.md`).
 
 ## Box (`domain.json`)
 

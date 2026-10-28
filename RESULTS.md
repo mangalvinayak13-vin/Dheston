@@ -1,6 +1,6 @@
 # RESULTS: Double Heston 2.0 on NIFTY 50 options (technical report)
 
-Branch `dh2-upgrade`. Written in plain English for a reader who is learning the subject; every term is defined where it first appears, and `docs/EXPLAINER.md` explains
+Written in plain English for a reader who is learning the subject; every term is defined where it first appears, and `docs/EXPLAINER.md` explains
 the ideas at more length. Every number below is copied from `results/metrics.json`, a file in `results/tables/`, or a README under `results/`; the source path is in
 square brackets after it (paths are relative to the repository root). The few numbers that come from configuration or code constants are listed in the notes at the end.
 Not investment advice.

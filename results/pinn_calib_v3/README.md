@@ -44,7 +44,7 @@ The pre-registered protocol is `PROTOCOL.md`.
   - So on synthetic markets the quality comes from the analytic Jacobian and the converged polish, not from the network. The accelerated fit is about 2.5 times slower than a plain exact fit of the same quality; the times come from different stages, so this is rough.
   - Whether the network helps on real quotes is what `bash run_v3.sh calib dh` measures, with `multistart_dh.csv` beside `quality_dh.csv`.
 - **Synthetic study, jump model: incomplete.**
-  - The run was stopped by the container's 2-hour job limit after the reference and design stages and 7 of the 12 test days, so no tables were written. The numbers below are read from the run's cache, which is not in git.
+  - The run was stopped by the container's 2-hour job limit after the reference and design stages and 7 of the 12 test days. The design tables are written (`design_dhj.csv`, `frozen_config_dhj.json`); the test tables are not. The other numbers below are read from the run's cache, which is not in git.
   - To finish it: `PINNCAL3_SURR=hyb400x3 PINNCAL3_GRID=Q32_p2,Q64_p4 PINNCAL3_NDAYS=12`, then the `test` and `report` stages with `--model dhj --synthetic`.
   - On these markets dhj is the true model. The hyb400x3 network's box excludes most of their diffusion parts: the box guard fired on 11 of 12 design days.
   - Reference: the polish started from the true parameters reached the best fit on all 24 days.

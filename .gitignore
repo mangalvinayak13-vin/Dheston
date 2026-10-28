@@ -8,6 +8,11 @@ logs/
 # fit caches of the experiments, rebuilt by the exp_*.py scripts; resume caches of the VIX download
 results/_cache/
 results/pinn_calib/_cache/
+results/pinn_calib_hybrid/_cache/
+results/pinn_calib_hybrid400/_cache/
+results/baseline_starts/_cache/
+results/benchmark_strong/_svi_cache/
+results/pinn2/*/_sets.pkl
 # demo-scale output of `python -m dh2.run_all --quick`, regenerated in about 5 minutes
 results_quick/
 # scratch output of the 3-day FS_SMOKE=1 test of the fs_*.py scripts (see fs_common.py)

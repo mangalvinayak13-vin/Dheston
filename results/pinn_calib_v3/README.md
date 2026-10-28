@@ -43,3 +43,15 @@ The pre-registered protocol is `PROTOCOL.md`.
     - On the design days (from the run's cache, not in git): the exact recipe's 4 starts alone reached the best fit on all 12. 4 Sobol starts missed one design day by 1.6% (2017-01-06, best fit outside the box), and 12 found it.
   - So on synthetic markets the quality comes from the analytic Jacobian and the converged polish, not from the network. The accelerated fit is about 2.5 times slower than a plain exact fit of the same quality; the times come from different stages, so this is rough.
   - Whether the network helps on real quotes is what `bash run_v3.sh calib dh` measures, with `multistart_dh.csv` beside `quality_dh.csv`.
+- **Synthetic study, jump model: incomplete.**
+  - The run was stopped by the container's 2-hour job limit after the reference and design stages and 7 of the 12 test days, so no tables were written. The numbers below are read from the run's cache, which is not in git.
+  - To finish it: `PINNCAL3_SURR=hyb400x3 PINNCAL3_GRID=Q32_p2,Q64_p4 PINNCAL3_NDAYS=12`, then the `test` and `report` stages with `--model dhj --synthetic`.
+  - On these markets dhj is the true model. The hyb400x3 network's box excludes most of their diffusion parts: the box guard fired on 11 of 12 design days.
+  - Reference: the polish started from the true parameters reached the best fit on all 24 days.
+  - Design:
+    - Both settings (32 starts with 2 candidates, 64 with 4) reached the best fit on all 12 design days. The frozen choice is hyb400x3 with 32 starts and 2 candidates.
+    - The network's own candidates reached it on 10 and 11 of the 12 days, the worst 6.5% above it.
+    - The exact recipe's 4 starts alone reached it on all 12.
+  - Test, 7 days: accel, exact4_fd and exact4_conv all reached the best fit on every day. accel took 62-80 s per day, exact4_conv 6-17 s.
+  - Plain exact multi-start (from the reference stage's runs, all 24 days): 4 Sobol starts reached the best fit on 23 days, with one 6.4% above it. 8 starts reached it on all 24, at about 32 s per day.
+  - So, as with the diffusion model: on synthetic markets the exact method with the analytic Jacobian already reaches the best fit, which leaves the network no room to add quality there. With this network the accelerated fit takes about 7 times as long.

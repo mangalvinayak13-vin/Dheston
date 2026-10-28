@@ -347,15 +347,29 @@ def report(model: str, synthetic: bool) -> None:
         qt[k] = np.where(qt.method == "accel", float(v), np.nan)
     qt["share_best_outside_box"] = np.where(qt.method == "accel", float(1.0 - np.mean(d.best_in_box)), np.nan)
     qt.to_csv(out / f"quality_{model}.csv", index=False)
+    # exploratory, never used to choose: a plain exact fit with k random starts, read for free from the reference stage's own runs (its first 32
+    # starts are day-seeded Sobol starts over the whole bounds, each polished to convergence); time estimated from its mean time per start
+    al = [day for day in d.day if day in ref and len(ref[day]["costs"]) == ref[day]["n_starts"]]     # a failed start would shift the order
+    rcd = d.set_index("day").ref_cost
+    ms = []
+    for k in ((4, 8, 12, 16, 32) if al else ()):
+        lr = np.array([np.log(max(ref[day]["costs"][:k].min(), 1e-300) / max(rcd[day], 1e-300)) for day in al])
+        ms.append({"n_sobol_starts": k, "n_days": len(al), "mean_log_ratio": float(lr.mean()), "share_within_0.1pct": float(np.mean(lr <= np.log(1.001))),
+                   "share_within_1pct": float(np.mean(lr <= np.log(1.01))), "worst_log_ratio": float(lr.max()),
+                   "est_sec": k * float(np.mean([ref[day]["sec"] / ref[day]["n_starts"] for day in al]))})
+    pd.DataFrame(ms).to_csv(out / f"multistart_{model}.csv", index=False)
     a = qt[qt.method == "accel"].iloc[0]
     verdict = {"mean_log_ratio": bool(a.mean_log_ratio <= TARGETS["mean_log_ratio_max"]),
                "share_within_0.1pct": bool(a["share_within_0.1pct"] >= TARGETS["share_within_0.1pct_min"]),
                "worst_day": bool(a.worst_log_ratio <= np.log(1 + TARGETS["worst_ratio_max"]))}
-    h = {"model": model, "synthetic": synthetic, "targets": TARGETS, "pass": verdict, "quality": q,
+    h = {"model": model, "synthetic": synthetic, "targets": TARGETS, "pass": verdict, "quality": q, "exploratory_exact_multistart": ms,
          "frozen": json.loads((out / f"frozen_config_{model}.json").read_text()) if (out / f"frozen_config_{model}.json").exists() else None}
     (out / f"headline_{model}.json").write_text(json.dumps(h, indent=1, default=float))
     pd.set_option("display.width", 220)
     print(qt.to_string(index=False, float_format=lambda v: f"{v:.5f}"))
+    if ms:
+        print("exploratory, plain exact multi-start from the reference stage's runs:")
+        print(pd.DataFrame(ms).to_string(index=False, float_format=lambda v: f"{v:.5f}"))
     print("pre-registered targets met:", verdict)
 
 

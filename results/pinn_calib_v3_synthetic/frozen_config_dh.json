@@ -1,0 +1,57 @@
+{
+ "model": "dh",
+ "surrogate": "hyb400x3",
+ "checkpoints": [
+  "results/pinn2/checkpoints/m1longema400k_hybrid_r3_s0.pt",
+  "results/pinn2/checkpoints/m1longema400k_hybrid_r3_s1.pt",
+  "results/pinn2/checkpoints/m1longema400k_hybrid_r3_s2.pt"
+ ],
+ "config_name": "Q64_p2",
+ "config": {
+  "n_starts": 64,
+  "iters": [
+   6,
+   10,
+   20
+  ],
+  "keep": [
+   16,
+   8
+  ],
+  "n_polish": 2,
+  "polish_nfev": 400,
+  "min_sep": 0.05,
+  "start_mode": "data",
+  "per_expiry": 14,
+  "seed": 0,
+  "lm_lambda0": 0.01,
+  "rerank": true,
+  "n_correct": 0,
+  "correct_inner": 15,
+  "correct_rho": 0.25,
+  "polish_jac": "exact",
+  "polish_tol": 1e-12,
+  "box_guard": true,
+  "guard_tol": 0.003,
+  "guard_starts": 4,
+  "day_seed": true,
+  "exact_starts": 4
+ },
+ "design_days": [
+  "2016-12-02",
+  "2017-01-06",
+  "2017-02-13",
+  "2017-03-22",
+  "2017-04-28",
+  "2017-06-05",
+  "2017-07-11",
+  "2017-08-16",
+  "2017-09-21",
+  "2017-10-30",
+  "2017-12-04",
+  "2018-01-09"
+ ],
+ "rule": "lowest mean log(cost/reference) on development days; within 0.0005 tied, broken by the worst day (within 0.0005 tied), then the mean time",
+ "design_table": "design_dh.csv",
+ "synthetic": true
+}

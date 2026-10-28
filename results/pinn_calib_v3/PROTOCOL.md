@@ -46,6 +46,13 @@ Driver: `exp_pinn_calib_v3.py`. Code: `dh2/calib_pinn.py` (QUALITY, QUALITY_J), 
   whose best solution lies outside the network's box (share_best_outside_box). On one synthetic day the best solution had rho1 = 0.90, outside
   the box (rho1 at most 0.457), where the network's cost was 9% too high; the global stage cannot reach such a solution, the exact starts did.
   (The commit that added this column said kappa2 = 23 as well: a mislabelled column; kappa2 was 19.0, on the box's edge.)
+* Addition (2026-10-28, still before any real-data run), exploratory and never used to choose: the plain exact multi-start, read from the reference
+  stage's own runs (`multistart_<model>.csv`). The reference stage's first 32 starts are day-seeded Sobol starts over the whole bounds, each polished to
+  convergence, so the best of the first k (k = 4, 8, 12, 16, 32) is what a plain exact fit with k random starts returns; its time is estimated as k times
+  the reference stage's mean time per start. Found on the synthetic study: accel beat exact4_conv on one test day (2022-04-18, where exact4_conv ended
+  7.9% above the best fit), but 4 Sobol starts found the best fit on all 12 test days, and so did the exact recipe's own 4 starts drawn with the reference
+  stage's seed: the miss was the luck of exact4_conv's fixed seed. The table shows whether the network adds anything over spending the same time on
+  exact starts.
 
 ## Targets (pass / fail, reported either way)
 * accel: mean log(cost / reference) <= 0.001; at least 95% of test days within 0.1% of the reference; no day more than 1% worse.

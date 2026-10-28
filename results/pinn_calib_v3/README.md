@@ -30,4 +30,16 @@ The pre-registered protocol is `PROTOCOL.md`.
   - On the 6 rho1 days, xi1 also sits on its upper bound 1.5 and theta1 on its floor 0.002 (4 of 6 days). The slow factor carries little variance there, and the fit pushes its correlation and vol-of-vol to the bounds. This is a corner that the development-period fits never reached.
   - The wide box is built from development data only, and was not widened after this count, to keep the test period clean.
   - Synthetic markets: 2 of 24 best fits lie outside both boxes. On one of them (2017-01-06) the best fit has rho1 = 0.90. There the network's cost is 9% too high (66.96 against an exact 61.42), while inside the box it is accurate (62.44 against 62.41). The network's only candidate ended 1.6% worse, and the exact starts found the best fit.
-- **Synthetic study** (`--synthetic`: jump-model markets, so dh is misspecified as on the real data): results are written to `results/pinn_calib_v3_synthetic/` when run.
+- **Synthetic study, diffusion model** (`results/pinn_calib_v3_synthetic/`). It uses 12 design and 12 test days of exact jump-model prices plus noise, so dh is misspecified, as on the real data, and the hyb400x3 and dann400x5 ensembles.
+  - Design (`design_dh.csv`): all 12 settings reached the best fit on all 12 design days. The tie rule then picked the fastest: hyb400x3 with 64 starts and 2 polished candidates (`frozen_config_dh.json`).
+  - Test (`quality_dh.csv`, `per_day_dh.csv`):
+    - accel was within 0.1% of the best fit on all 12 days, so it met the three targets, at 18.6 s per day.
+    - exact4_conv was within 0.1% on 11 of 12 days, at 5.9 s per day.
+    - exact4_fd reached the same costs (to 1e-7), at 17.7 s per day.
+  - The missed day, 2022-04-18: exact4_conv ended 7.9% above the best fit. The network's candidate sat on the box face, and the box guard's exact starts, stepped across the face, reached the best fit, which lies outside the box. The network's own candidates ended 6.6% above it.
+  - **The network did not make the difference.**
+    - A plain exact fit with 4 Sobol starts, polished to convergence, found the best fit on all 12 test days, at about 7.4 s per day (`multistart_dh.csv`; exploratory, read from the reference stage's runs).
+    - The exact recipe's own 4 starts, drawn with the reference stage's seed, also found it on 2022-04-18, so exact4_conv's miss was the luck of its fixed seed.
+    - On the design days (from the run's cache, not in git): the exact recipe's 4 starts alone reached the best fit on all 12. 4 Sobol starts missed one design day by 1.6% (2017-01-06, best fit outside the box), and 12 found it.
+  - So on synthetic markets the quality comes from the analytic Jacobian and the converged polish, not from the network. The accelerated fit is about 2.5 times slower than a plain exact fit of the same quality; the times come from different stages, so this is rough.
+  - Whether the network helps on real quotes is what `bash run_v3.sh calib dh` measures, with `multistart_dh.csv` beside `quality_dh.csv`.

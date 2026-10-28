@@ -14,7 +14,7 @@ All numbers below are copied from the CSV tables named next to them (nothing is 
 | Path | What |
 |---|---|
 | `dh2/calib_pinn.py` | the method: box, Sobol starts, batched bounded Levenberg-Marquardt on the surrogate with autograd Jacobians, optional exact re-ranking / defect correction, exact `scipy` polish, instrumented exact baseline (`fit_day_exact`, same loop as `calib.fit_day`, counts pricer calls) |
-| `exp_pinn_calib.py` | `design` (development days only), `test` (the 118 paired days, once), `report` (tables and figures). Progress file `logs/progress/pinncal_00.json` |
+| `scripts/exp_pinn_calib.py` | `design` (development days only), `test` (the 118 paired days, once), `report` (tables and figures). Progress file `logs/progress/pinncal_00.json` |
 | `tests/test_calib_pinn.py` | 12 fast tests, all pass (about 5-9 s): residual agreement with the exact pricer, autograd Jacobian, scipy's soft-L1 cost, starts and candidates inside the surrogate box, final solution inside the calibrator's bounds, quotes beyond tau 0.6 y left out of the global stage only, **recovery of a known surface priced by the exact pricer in prices (IV RMSE < 0.15, max < 0.6 vol points; parameters not asserted)**, **polish never worsens the exact cost**, defect correction never worsens its start, instrumented baseline equals `calib.fit_day` |
 | `results/pinn_calib/` | tables (CSV), figures (300 dpi PNG), `frozen_config.json`, `headline.json`, this file |
 
@@ -92,7 +92,7 @@ So the surrogate's 0.05 vol-point error is not negligible *for an optimiser*: th
 
 ## 7. Limitations
 
-* **Diffusion Double Heston only** (the surrogate has no jumps): this says nothing about the `dhj` model of the main study, whose same-day misfit is about 0.35-0.6 vol points against about 1.7 for the diffusion model (2025-26, `AUDIT.md` section 4; 2.55 on average over the 118 test days here).
+* **Diffusion Double Heston only** (the surrogate has no jumps): this says nothing about the `dhj` model of the main study, whose same-day misfit is about 0.35-0.6 vol points against about 1.7 for the diffusion model (2025-26, `docs/AUDIT.md` section 4; 2.55 on average over the 118 test days here).
 * **Box.** The method works inside the surrogate's training box, which excludes the region where 16% of the exact daily solutions lie; extending it needs a retrained surrogate.
 * **No-jump, independent daily fits are poorly identified** (section 5): the comparison is between two sets of equally good surfaces, not between a right and a wrong answer. Parameter agreement should not be read as accuracy.
 * The timing is that of one machine mostly idle after the first 6 days; the speedup of 8x is for this exact pricer (about 3.4 ms per surface), a slower exact pricer would raise it, a faster one lower it. The surrogate global stage used the CPU; the GPU (79x for batches in the surrogate's own speed table) was not used.
@@ -104,4 +104,4 @@ So the surrogate's 0.05 vol-point error is not negligible *for an optimiser*: th
 Tables: `accuracy_by_method.csv`, `accuracy_paired.csv`, `timing_by_method.csv`, `speedup.csv`, `timing_by_load.csv`, `retimed_20_days.csv`, `parameter_agreement.csv`, `parameter_distance.csv`, `weak_identifiability.csv`, `segments.csv`, `days_where_accelerated_is_worse.csv`, `fit_quote_vs_all_quote_error.csv`, `per_day.csv` (118 rows, every metric per day and method), `params_exact.csv`, `params_accelerated.csv`, `params_surrogate_only.csv`, `params_exact_polish_from_phase3_starts.csv`, `design_global_configs.csv`, `design_variant_polish_grid.csv`, `design_per_day.csv`, `frozen_config.json`, `headline.json`. Cached per-day results: `_cache/` (resume; the report is computed from it).
 Figures (300 dpi): `fig1_rmse_paired.png`, `fig2_cost_ratio.png`, `fig3_time.png`, `fig4_parameters.png`, `fig5_rmse_difference_over_time.png`, `fig6_design_development_days.png`.
 
-Reproduce: `python3 exp_pinn_calib.py design && python3 exp_pinn_calib.py test && python3 exp_pinn_calib.py report` (about 30, 15 and 1 minutes; one process); `python3 -m pytest tests/test_calib_pinn.py -q`.
+Reproduce: `python3 scripts/exp_pinn_calib.py design && python3 scripts/exp_pinn_calib.py test && python3 scripts/exp_pinn_calib.py report` (about 30, 15 and 1 minutes; one process); `python3 -m pytest tests/test_calib_pinn.py -q`.

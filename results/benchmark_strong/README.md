@@ -1,6 +1,6 @@
 # F2 part 1: stronger model-free benchmarks for the jump model + misfit
 
-Script: `exp_benchmarks_strong.py` (`svifit`, `tune`, `test`). Same protocol as `exp_wing_benchmark.py`: every benchmark predicts day t+1 implied vols from day t (the dynamic ones also from t-1, t-2) and nothing later.
+Script: `scripts/exp_benchmarks_strong.py` (`svifit`, `tune`, `test`). Same protocol as `scripts/exp_wing_benchmark.py`: every benchmark predicts day t+1 implied vols from day t (the dynamic ones also from t-1, t-2) and nothing later.
 All settings were chosen on the DEVELOPMENT years (2016-2021) only and frozen in `frozen_config.json`; the test period (1,173 days, from 2022-01-04) was scored once.
 
 ## Frozen settings (chosen on development years)

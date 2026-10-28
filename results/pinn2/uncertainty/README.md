@@ -1,6 +1,6 @@
 # Model-side sureness checker: does seed disagreement predict the surrogate's error? (11 Oct 2026, exploratory, evaluation only)
 
-Script `exp_uncertainty.py`. For each method with three trained seeds, uncertainty = standard deviation of the three seeds' implied vols on each scored held-out real quote; error = the 3-seed ensemble's absolute IV error against the exact price.
+Script `scripts/exp_uncertainty.py`. For each method with three trained seeds, uncertainty = standard deviation of the three seeds' implied vols on each scored held-out real quote; error = the 3-seed ensemble's absolute IV error against the exact price.
 Nothing is fitted or tuned; the held-out chains are used only to score.
 
 | Method | Ensemble error | Spearman (uncertainty, error) | Error in lowest vs highest uncertainty quartile |
@@ -21,7 +21,7 @@ Nothing is fitted or tuned; the held-out chains are used only to score.
 * Practical value: low as a standalone filter. A 3-seed ensemble itself cuts the error far more (differential ANN 200k: single network 0.0115, ensemble 0.0078), so the better use of three trained seeds is as an ensemble, with the spread reported as a rough "how sure" indicator, not as a guarantee.
 * Not tested: other uncertainty signals (distance to the training box, the PDE residual of the prediction), and whether the spread transfers to the 2022+ period.
 
-## Version 2: a difficulty predictor (`exp_uncertainty2.py`, fitted on the DEVELOPMENT set only, scored on the held-out real chains)
+## Version 2: a difficulty predictor (`scripts/exp_uncertainty2.py`, fitted on the DEVELOPMENT set only, scored on the held-out real chains)
 A gradient-boosting model (default settings, no tuning) predicts the ensemble's error from the quote's inputs (moneyness, maturity, the 8 model parameters, variance states, price level), with and without the seed disagreement.
 | Method | Spearman, seed spread only (v1) | Spearman, inputs only | Spearman, inputs + spread |
 |---|---|---|---|

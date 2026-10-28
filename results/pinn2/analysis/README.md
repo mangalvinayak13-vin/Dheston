@@ -12,4 +12,4 @@ Two breakdowns, deliberately kept apart because of the protocol (choices are mad
 ## Reading, and what it rules out
 * The two sets disagree on where the hot spots are (held-out: less-negative rho, low sigma1; development: extreme sigma1, very negative rho2, wings). A fix aimed at the held-out hot spots would be tuning to the held-out set, so **no targeted resampling or loss weighting is justified**, and none is planned.
 * The development hot spots are the rare extremes of the training box; the real chains seldom sit there, so weighting them is unlikely to move the held-out metric.
-* What remains justified by the development set: more exact labels (all regions improve together), averaging (EMA, ensembles) and longer training, which are being tested under the registered protocol (Amendment 3, `exp_ema.py`).
+* What remains justified by the development set: more exact labels (all regions improve together), averaging (EMA, ensembles) and longer training, which are being tested under the registered protocol (Amendment 3, `scripts/exp_ema.py`).

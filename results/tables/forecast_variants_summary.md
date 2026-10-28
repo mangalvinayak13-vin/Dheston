@@ -1,4 +1,4 @@
-**The forecast variants of hybrids.py on the test period (mean next-day error, vol points); the jump model is the headline model**
+**The forecast variants of scripts/hybrids.py on the test period (mean next-day error, vol points); the jump model is the headline model**
 
 | Model | Forecast | Dev | Test | Compared with | Test minus that forecast | 95% interval of the difference | Days better |
 |---|---|---|---|---|---|---|---|
@@ -22,4 +22,4 @@
 | single Heston | model + leverage update + yesterday's misfit | 1.774 | 1.382 | model + yesterday's misfit | -0.034 | [-0.072, +0.003] | 48% |
 | single Heston | yesterday's smile + model-implied change | 1.877 | 1.435 | yesterday's smile (no model) | -0.032 | [-0.068, +0.005] | 49% |
 
-*Negative difference = the forecast in the row is better than the one it is compared with. Source: results/tables/forecast_variants.csv (exp_variants_table.py); the full table with the difference to the time-scaled smile is results/tables/forecast_variants.md.*
+*Negative difference = the forecast in the row is better than the one it is compared with. Source: results/tables/forecast_variants.csv (scripts/exp_variants_table.py); the full table with the difference to the time-scaled smile is results/tables/forecast_variants.md.*

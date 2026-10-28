@@ -7,7 +7,7 @@ document says it plainly, because the honest version is also the one you can def
 
 How to use it: read Part A once (the ideas), skim Part B before the talk (the figures), memorise Part E (the hard questions), and keep Part C (the glossary) open.
 
-The three technical write-ups it points to: `RESULTS.md` (the full report), `PRESENTATION_NOTES.md` (slide plan), `results/report.md` (the auto-generated numbers).
+The three technical write-ups it points to: `RESULTS.md` (the full report), `docs/PRESENTATION_NOTES.md` (slide plan), `results/report.md` (the auto-generated numbers).
 
 ---
 
@@ -47,7 +47,7 @@ and the trading result is *not* shown to be a real edge.
 
 **What the raw data is.** NSE publishes one file per trading day (a "bhavcopy") listing every futures and options contract with its closing price,
 traded volume and open interest. We downloaded 2,470 of them, from 3 Oct 2016 to 6 Oct 2026 [results/dq/README.md]. The format changed in 2024 (an old
-format until May 2024, a new "UDiFF" format after) [AUDIT.md section 5], so there are two readers in `dh2/fetch_nse_old.py` and `dh2/fetch_nse.py`.
+format until May 2024, a new "UDiFF" format after) [docs/AUDIT.md section 5], so there are two readers in `dh2/fetch_nse_old.py` and `dh2/fetch_nse.py`.
 Think of it as ten years of daily CSV files that you must turn into clean tables.
 
 **What "a quote" is here.** One option contract on one day: strike price, expiry date, call or put, closing price, volume. Important caveat: NSE's
@@ -73,14 +73,14 @@ more active. That matters when you read year-by-year results: the early years ar
 
 **The split: development and test.** Days from 2016 to 2021 (1,256 scored days) are the **development** period: every setting was chosen there.
 Days from 2022 to 2026 (1,173 scored days) are the **test** period: used only to report [results/tables/forecast_scores.csv]. This split was fixed
-before any result existed [DECISIONS.md decision 1]. It is the same idea as the train/test split in machine learning, with one extra rule: time
+before any result existed [docs/DECISIONS.md decision 1]. It is the same idea as the train/test split in machine learning, with one extra rule: time
 only goes forward. The walk-forward needs 40 burn-in days first [configs/nifty.yaml], which is why the number of scored days (2,429 in all) is a bit
 below 2,470.
 
 **No-arbitrage checks are diagnostics, not filters.** A price list can contain contradictions (for example, a more expensive option that pays
 less). We measured how often: with a tolerance of one tick (Rs 0.05), 64.1% of quotes take part in at least one violation; with an extra 0.25 vol point
 of slack for closing-print noise, 12.0% do [results/dq/NOARB.md]. We did not delete these quotes, because that would change every surface and
-invalidate about 22 hours of finished runs [DECISIONS.md decision 4]. Instead we rescored the forecasts without the violating quotes: the model's
+invalidate about 22 hours of finished runs [docs/DECISIONS.md decision 4]. Instead we rescored the forecasts without the violating quotes: the model's
 advantage over the benchmark stays between -0.166 and -0.224 vol points in every variant [results/dq/NOARB.md], so the result does not hinge on them.
 
 ## A2. The forward price from put-call parity
@@ -93,7 +93,7 @@ call price - put price = discount factor x (F - K).
 So take the strikes near the money (the code uses the 6 nearest: `PARITY_STRIKES = 6`) and solve for F. Do it for each expiry [dh2/data.py]. The same
 relation also gives the **discount factor**, and from it an "implied financing rate" that is smoothed with a trailing 10-day median so that it uses
 only past days [dh2/data.py docstring]. The rate comes out between about 7 and 12% because it includes the funding spread; only F and the discount
-factor matter to the pricer, not the label [AUDIT.md section 4].
+factor matter to the pricer, not the label [docs/AUDIT.md section 4].
 
 Why not just use spot x exp(rT)? Because NSE's option close and the index close are not at the same instant, and over ten years the rate moved a lot. A
 forward implied by the option prices themselves is consistent with those prices. Moneyness is then measured as **ln(K/F)** ("log-moneyness"): zero means
@@ -116,7 +116,7 @@ have tiny vega. This matters in A8: dividing a price error by vega converts it i
 
 The simplest model (Black-Scholes) says the index moves randomly with one constant volatility. Real volatility changes through time, so **Heston (1993)**
 makes the variance (volatility squared) itself a random process that is pulled back to a long-run level. **Double Heston** uses two such variance
-processes, one slow and one fast, so that the model can describe both a slow-moving background level and quick spikes. In equations [AUDIT.md section 2]:
+processes, one slow and one fast, so that the model can describe both a slow-moving background level and quick spikes. In equations [docs/AUDIT.md section 2]:
 
 - the index: dS/S = (r - q) dt + sqrt(v1) dW1 + sqrt(v2) dW2
 - each variance (j = 1, 2): dv_j = kappa_j (theta_j - v_j) dt + sigma_j sqrt(v_j) dZ_j
@@ -146,16 +146,16 @@ unit. A CF is like a **fingerprint** of the distribution: it carries the same in
 
 For Heston and Double Heston the CF is known in closed form (it comes from solving a small system of ordinary differential equations, the Riccati
 equations). The project's pricer uses the "little trap" form of the CF (Albrecher et al. 2007), which avoids a numerical problem where a complex
-logarithm jumps branch [AUDIT.md section 3]. Then you turn the fingerprint back into a price with an integral over u, like the inverse of a Fourier transform. That is why a
+logarithm jumps branch [docs/AUDIT.md section 3]. Then you turn the fingerprint back into a price with an integral over u, like the inverse of a Fourier transform. That is why a
 Fourier method prices an option: the hard thing (the distribution) is replaced by an easy thing (the CF) plus a one-dimensional integral. In numerical code
 the cost is a short sum or integral per expiry (the COS version below needs 512 to 2048 terms per expiry [results/pricer_validation/README.md]),
 not hundreds of thousands of simulated paths (the Monte Carlo check used 400,000).
 
 **Two factors are easy.** Because the two variance factors are independent, the log of the CF of the sum is the sum of the logs. The pricer literally adds two
-`_log_cf_factor` calls [AUDIT.md section 2]. Jumps add a third term the same way (A7).
+`_log_cf_factor` calls [docs/AUDIT.md section 2]. Jumps add a third term the same way (A7).
 
 **The project's own pricer** (`pricer/models.py`, inherited unchanged from the earlier research project) uses a midpoint rule on the Gil-Pelaez integral with
-spacing 0.5 [AUDIT.md section 3]. We did not trust it blindly; see A6.
+spacing 0.5 [docs/AUDIT.md section 3]. We did not trust it blindly; see A6.
 
 ## A6. The COS method (and the other two checks)
 
@@ -202,7 +202,7 @@ model function, just with an expensive model function. The ingredients [dh2/cali
 - **The residual**: for each quote, (model price - market price) divided by the quote's vega. That is, to first order, the implied-volatility error in vol
   points. Why divide by vega? Without it, expensive near-the-money options dominate and the cheap wing options (which carry the smile) are ignored. This is called the
   "IV-space objective", and it is worth -1.05 vol points of next-day error in the waterfall [results/attribution/waterfall.csv]. Vega is floored at 0.05
-  (rupees per vol point) so a near-worthless option does not create a giant residual [DECISIONS.md decision 10].
+  (rupees per vol point) so a near-worthless option does not create a giant residual [docs/DECISIONS.md decision 10].
 - **A robust loss** (soft-L1 with scale 0.8 vol points): large residuals count linearly instead of quadratically, because some closing prints are stale.
 - **Bounds**: each parameter is kept inside a box (listed in `configs/nifty.yaml`).
 - **Multi-start**: the surface of the objective has many valleys, so the fit is started from several places (a flat-volatility corner plus random draws; 4 starts for
@@ -240,7 +240,7 @@ Details [configs/nifty.yaml, dh2/evalpairs.py]:
 - The model is refitted every 10 days; the walk-forward structure uses a 40-day trailing window. The first 40 days are a burn-in.
 - **The benchmarks** that the model must beat: *yesterday's smile* (read yesterday's IV at the same log-moneyness) and the *time-scaled smile* (read it at moneyness times sqrt(T0/T1),
   because a smile gets narrower like sqrt(time) as expiry nears) [dh2/evalpairs.py]. These are the "yesterday's weather" forecast. A weather model is only good if it beats "tomorrow = today". The old 1.0 research
-  project never had such a bar to clear [COMPARISON_1.0_vs_2.0.md section 3].
+  project never had such a bar to clear [docs/COMPARISON_1.0_vs_2.0.md section 3].
 - **"+ yesterday's misfit"**: the model's own error on day *t* (market IV minus model IV) is carried to day *t+1* as a correction. The model supplies the structure and yesterday's leftover supplies what the
   model cannot express. It is worth -0.155 more vol points in the waterfall [results/attribution/waterfall.csv].
 - Errors are the root-mean-square IV error over the day's quotes (vol points), averaged over days. Intervals are **block bootstrap** 95% intervals: resample blocks of 20 consecutive days (so autocorrelation is respected), 2,000 times
@@ -252,7 +252,7 @@ Details [configs/nifty.yaml, dh2/evalpairs.py]:
 **What "structure and state" means, and the correction you must make.** The project's second version split the ten (or thirteen) parameters into *structure* (slow ones, fitted jointly over a 40-day window)
 and *state* (today's two variance levels, fitted daily). The original motivation was that one day of prices pins down the slow parameters poorly [dh2/struct.py docstring]. The attribution waterfall later
 showed that this split is **not** the source of the improvement: adding it made the diffusion model slightly worse (+0.08 vol points next day, p = 0.003), and independent daily jump fits forecast better
-(1.142) than the walk-forward jump model (1.254) on the same 118 days [results/attribution/waterfall.csv, DECISIONS.md decision 11]. The split is kept only because all finished walk-forward results were produced with it.
+(1.142) than the walk-forward jump model (1.254) on the same 118 days [results/attribution/waterfall.csv, docs/DECISIONS.md decision 11]. The split is kept only because all finished walk-forward results were produced with it.
 The gain comes from the IV-space objective, the global multi-start with the kappa ordering, and the jumps. Do not present the split as the key idea.
 
 ## A11. The PINN and the PDE it obeys
@@ -284,7 +284,7 @@ per quote). The surrogate pays off when you need very many prices at once: 128 p
 derivatives (Greeks) by automatic differentiation, 5.5x faster than finite differences [results/pinn/README.md, results/tables/pinn_speed.md].
 
 **Where it is valid.** Only inside the box it was trained on (time to expiry from 1 day to 0.6 years, |ln F/K| up to 0.30, a restricted range of parameters), and only for the diffusion model, not jumps. About 2.3% of real quotes are
-longer than 0.6 years [results/pinn/README.md, section 6, DECISIONS.md decision 9].
+longer than 0.6 years [results/pinn/README.md, section 6, docs/DECISIONS.md decision 9].
 
 **PINN-accelerated calibration** [results/pinn_calib/README.md]: use the surrogate to do the global search (many starting points at once, on the surrogate), then polish the best candidate with the exact pricer. Result on 118 test days:
 the same-day IV error is 2.560 versus 2.555 for the exact calibration (paired difference +0.0054 [-0.0091, +0.0205]), with 8.0x less wall time (5.85 s to 0.73 s per day) and 11.6x fewer exact-pricer calls.
@@ -306,7 +306,7 @@ The ablation compared the variants against the exact pricer on held-out data [re
   surrogate breaks butterfly convexity on 0.24% / 1.04% / 0.24% of triples (data-only, three seeds) against 0.027% / 0.008% / 0.009% (hybrid) [results/pinn/README.md, section 4].
 - **Physics alone does not pin down the price**: it reaches the lowest PDE residual (0.26) and still has a 1.3 vol point price error. A small PDE residual is not enough.
 - **Data efficiency**: the hybrid is not more data-efficient. With 1,000 exact prices both are about 0.38-0.40; with 1,000,000 data-only reaches 0.049 and hybrid 0.077 [results/pinn/tables/data_efficiency.csv].
-- Decision taken (measured, not chosen in advance): ship the data-only network for calibration speed and the hybrid for Greeks [DECISIONS.md decision 8].
+- Decision taken (measured, not chosen in advance): ship the data-only network for calibration speed and the hybrid for Greeks [docs/DECISIONS.md decision 8].
 - Limits: box only, diffusion only, tails (box corners reach 1.6 to 3 vol points), second derivatives of the data-only network are noisy, 3 seeds only for two variants. The training budget was stopped at 30,000 steps because the machine was hot; errors were still falling,
   so longer training might change the ranking. That was not tested.
 
@@ -322,7 +322,7 @@ The ablation compared the variants against the exact pricer on held-out data [re
 
 A "win" is one option trade (bought if the model says it is cheap, sold if it says it is rich; the 5 most-traded contracts a day within 5% of the forward, 5 to 45 days to expiry) that makes a profit at the next close. 41 to 45 of 100 trades profit
 (a coin flip would give 50), because the model mostly says "buy" and bought options lose a day of time value; the average is positive only because wins are larger than losses. The edge was positive at the signal day's close, and was **not shown to survive entering one day later**
-[results/tables/trading_summary.md, COMPARISON_1.0_vs_2.0.md]. It is a backtest on closing prints, not quotes you can deal at. It is not investment advice.
+[results/tables/trading_summary.md, docs/COMPARISON_1.0_vs_2.0.md]. It is a backtest on closing prints, not quotes you can deal at. It is not investment advice.
 
 ---
 
@@ -562,29 +562,29 @@ that was not tested. And PINNs are usually justified when labels are scarce or e
 
 Evidence: on every one of 118 days at least one parameter is on a bound; the median standard error is 21% of a parameter's allowed range (diffusion model); kappa1, theta1, rho1 and dk have standard errors beyond the whole range on more than a quarter of days [results/identifiability/README.md]. In the accelerated-calibration study, 51 of 118 days have the same cost (within 1%)
 with parameters that differ by more than 5% of their range, and the fitted surfaces differ by a median of 0.04 vol points [results/pinn_calib/README.md]. What is pinned down: today's variance levels (standard error about 1.4% of the range). **So the model is useful as a surface fitter and forecaster, not as a source of "the market's mean reversion speed".** The 1.0 research found the same
-(99.1% of surfaces with several equally good parameter sets [COMPARISON_1.0_vs_2.0.md]).
+(99.1% of surfaces with several equally good parameter sets [docs/COMPARISON_1.0_vs_2.0.md]).
 
 ### 3. Is this overfit?
 
 **Say:** "I checked it five ways, and the test years were never used to choose anything."
 
-(1) All settings were chosen on 2016-2021; 2022-2026 is the test [DECISIONS.md decision 1; README.md]. (2) The forecasts are walk-forward: fit on days up to t, score on t+1, never on the fitted data. (3) Hiding 20% of the quotes at random: the held-out error is within about 0.1 of the training-quote error for every model (jump model 0.705 held-out, 0.683 on the training quotes)
+(1) All settings were chosen on 2016-2021; 2022-2026 is the test [docs/DECISIONS.md decision 1; README.md]. (2) The forecasts are walk-forward: fit on days up to t, score on t+1, never on the fitted data. (3) Hiding 20% of the quotes at random: the held-out error is within about 0.1 of the training-quote error for every model (jump model 0.705 held-out, 0.683 on the training quotes)
 [results/crosssection/README.md]. (4) The headline run plus fourteen reruns with different windows, refit schedules, priors and bounds give 1.033 to 1.036 for the final forecast [results/tables/robustness_runs.csv]; that only shows insensitivity to settings (with the misfit added the forecast hardly depends on the slow parameters at all), not absence of overfitting in time. (5) The jump model + misfit beats the time-scaled smile in all 5 test years (and in the 6 development years), and the paired tests are significant (Wilcoxon and Diebold-Mariano, Holm-adjusted) [results/tables/forecast_by_year.csv, results/stats/tests_test_period.md].
-**Admit:** some memory and jump settings landed at the edge of the grid searched [COMPARISON_1.0_vs_2.0.md section 5]; the expensive experiments use 118 days, and intervals that resample days may be slightly narrow because volatility regimes persist; test years are calmer than development years, so error levels are lower there.
+**Admit:** some memory and jump settings landed at the edge of the grid searched [docs/COMPARISON_1.0_vs_2.0.md section 5]; the expensive experiments use 118 days, and intervals that resample days may be slightly narrow because volatility regimes persist; test years are calmer than development years, so error levels are lower there.
 
 ### 4. Why not a 70/30 split?
 
 **Say:** "I fixed the split before I saw any result and it is about half and half in days: 1,256 development days and 1,173 test days. Moving the line afterwards would itself be a tuning choice."
 
-Evidence: [DECISIONS.md decision 1; results/tables/forecast_scores.csv]. The development period contains the 2020 crash, which gives the settings a hard case to be chosen on; the test period is five years long and spans several regimes (the yearly errors in figure 02). A 70/30 cut would be another arbitrary line; with time series what matters is that time only goes forward and that the test is untouched.
+Evidence: [docs/DECISIONS.md decision 1; results/tables/forecast_scores.csv]. The development period contains the 2020 crash, which gives the settings a hard case to be chosen on; the test period is five years long and spans several regimes (the yearly errors in figure 02). A 70/30 cut would be another arbitrary line; with time series what matters is that time only goes forward and that the test is untouched.
 **Admit:** the test period is calmer than the development one (benchmark error 1.236 against 1.624), so absolute errors are not comparable between them; the paired differences are what you should look at.
 
 ### 5. How do you know there is no look-ahead?
 
 **Say:** "Every forecast for day t+1 uses only days up to t, plus the three things every method is given for free on t+1: the forward price, the time to expiry and the strikes."
 
-Evidence: the scoring code states this in its docstring [dh2/evalpairs.py]; the financing rate is a trailing 10-day median, so it is causal [dh2/data.py]; a regression test checks the refit schedule (after a bug where slow parameters froze for about 200 days, found and fixed; the frozen run is kept as a labelled ablation) [COMPARISON_1.0_vs_2.0.md section 4];
-an independent audit of the trading test found no look-ahead [COMPARISON_1.0_vs_2.0.md]; the PINN's box was built from development-period fits only and the accelerated-calibration design was asserted in code to use days before 2022 [results/pinn/README.md, results/pinn_calib/README.md]. Same-day fits (the SVI comparison, the cross-sectional tests, the VIX link) are in-sample by definition and are labelled as such.
+Evidence: the scoring code states this in its docstring [dh2/evalpairs.py]; the financing rate is a trailing 10-day median, so it is causal [dh2/data.py]; a regression test checks the refit schedule (after a bug where slow parameters froze for about 200 days, found and fixed; the frozen run is kept as a labelled ablation) [docs/COMPARISON_1.0_vs_2.0.md section 4];
+an independent audit of the trading test found no look-ahead [docs/COMPARISON_1.0_vs_2.0.md]; the PINN's box was built from development-period fits only and the accelerated-calibration design was asserted in code to use days before 2022 [results/pinn/README.md, results/pinn_calib/README.md]. Same-day fits (the SVI comparison, the cross-sectional tests, the VIX link) are in-sample by definition and are labelled as such.
 **Admit:** the forward on day t+1 comes from day t+1's option prices. Every method, including the benchmark, gets it equally, and it carries the index level, not the volatility smile.
 
 ### 6. Why jumps?
@@ -599,14 +599,14 @@ Intuition: over a few days a diffusion has too little time to produce a big fall
 **Say:** "It shows how much each fix is worth, not what 1.0's exact script would have scored. DH1 is a documented rebuild of a lost script: close in aggregate, not an exact reproduction."
 
 Evidence: the rebuild matches 1.0's data universe exactly (same quote and expiry counts on all ten dates), but not its held-out set or Black-Scholes sigma; median held-out error 2.53 against 1.0's published 2.37 vol points (+7%), per-date correlation 0.74 [results/attribution/README.md, results/attribution/replication_check.csv]. On those terms the waterfall says: the IV-space objective (-1.05), the global multi-start with kappa ordering (-1.04) and jumps (-1.66) carry the gain; clean data alone is not significant (p = 0.26)
-[results/attribution/waterfall.csv]. **Also say:** the shared-slow-parameter design was the original motivation of version 2, and the waterfall shows it does not help (+0.08, p = 0.003); I withdrew that claim [DECISIONS.md decision 11]. 1.0 and 2.0 also differ in data, instrument and metric, so the "old tests side by side" table in the comparison note has rows marked not identical [COMPARISON_1.0_vs_2.0.md].
+[results/attribution/waterfall.csv]. **Also say:** the shared-slow-parameter design was the original motivation of version 2, and the waterfall shows it does not help (+0.08, p = 0.003); I withdrew that claim [docs/DECISIONS.md decision 11]. 1.0 and 2.0 also differ in data, instrument and metric, so the "old tests side by side" table in the comparison note has rows marked not identical [docs/COMPARISON_1.0_vs_2.0.md].
 
 ### 8. Is the trading result an edge?
 
 **Say:** "No, it is not shown to be. About 41 to 45 of 100 trades profit, which is below a coin flip (although always selling the same options wins 61 to 65, so the fair control is blind trades with the same buy/sell mix, which the model beats by 1.5 to 3 wins per 100). Wins are bigger than losses. Entered a day later on the same trades, the two hedged versions lose about 5 to 6 rupees per trade and turn negative at a 1% cost, but that drop is itself not statistically certain, the plain forecast version loses nothing, and none of the one-day-later averages is distinguishable from zero. It is a backtest on closing prices, not advice."
 
 Evidence: [results/tables/trading_summary.md]: wins per 100 between 41.1 and 45.0 against a blind-trade share of 38.5 to 44.9; at the signal day's close a profit of +4.34 rupees per trade [+0.19, +8.98] in the best hedged case at 1% cost per side; matched trades entered one day later: hedged versions drop from +6.54 to +1.55 and from +7.23 to +1.21 rupees per trade, and none of the one-day-later averages is distinguishable from zero
-[COMPARISON_1.0_vs_2.0.md section 2; metrics.json `trading.matched.*`]. Reasons for caution: closing prints are last trades, not quotes you could trade at; costs are modelled as a share of price; and "not shown to survive" is not the same as "shown not to".
+[docs/COMPARISON_1.0_vs_2.0.md section 2; metrics.json `trading.matched.*`]. Reasons for caution: closing prints are last trades, not quotes you could trade at; costs are modelled as a share of price; and "not shown to survive" is not the same as "shown not to".
 
 ### 9. Why use the exact pricer for the polish?
 
@@ -626,8 +626,8 @@ the effect of Feller alone was not isolated. The Monte Carlo check used the QE s
 
 **Say:** "They are the model's weakest region and also where it adds the most over the benchmark. Options with fewer than 3 days to expiry are dropped, and the walk-forward jump model is clearly worse there than a fresh daily fit."
 
-Evidence: the largest same-day jump-model errors are in the 3-7 day row; in the deep-put bucket the walk-forward jump model scores 3.65 against 1.48 for a fresh fit, and the walk-forward diffusion model 19.4 [results/buckets/README.md]. Against SVI, the jump model at 7 days or less has RMSE 1.65 to 3.24 against 0.35 to 0.54 [results/svi/README.md]. The gain over the benchmark is concentrated in the wings and at short expiries [COMPARISON_1.0_vs_2.0.md section 3].
-Limits: expiry time of day (15:30) is not modelled, which matters for 1 to 3 day options [AUDIT.md section 4]; quotes are thin in the far wings (29 quotes in one corner cell) [results/figures/07_quote_counts_by_bucket.png].
+Evidence: the largest same-day jump-model errors are in the 3-7 day row; in the deep-put bucket the walk-forward jump model scores 3.65 against 1.48 for a fresh fit, and the walk-forward diffusion model 19.4 [results/buckets/README.md]. Against SVI, the jump model at 7 days or less has RMSE 1.65 to 3.24 against 0.35 to 0.54 [results/svi/README.md]. The gain over the benchmark is concentrated in the wings and at short expiries [docs/COMPARISON_1.0_vs_2.0.md section 3].
+Limits: expiry time of day (15:30) is not modelled, which matters for 1 to 3 day options [docs/AUDIT.md section 4]; quotes are thin in the far wings (29 quotes in one corner cell) [results/figures/07_quote_counts_by_bucket.png].
 
 ### 12. How does this compare with SVI?
 
@@ -640,7 +640,7 @@ A model like Double Heston gives a consistent surface across expiries and a dyna
 
 **Say:** "Near the money, yesterday's smile is already almost exact, and a model with a handful of parameters cannot beat a curve that has the day's own shape. The difference is small, 0.017 vol points, but it is statistically real."
 
-Evidence: near the money (absolute ln(K/F) at most 0.04) the jump model + misfit scores 1.088 against 1.071 for the time-scaled smile; the model is better on only 47% of days; Wilcoxon (Holm) p = 2.85e-07 and Diebold-Mariano +9.41 [results/stats/tests_test_period.md]. The model's advantage overall (-0.202) comes from the wings and short expiries [COMPARISON_1.0_vs_2.0.md section 3].
+Evidence: near the money (absolute ln(K/F) at most 0.04) the jump model + misfit scores 1.088 against 1.071 for the time-scaled smile; the model is better on only 47% of days; Wilcoxon (Holm) p = 2.85e-07 and Diebold-Mariano +9.41 [results/stats/tests_test_period.md]. The model's advantage overall (-0.202) comes from the wings and short expiries [docs/COMPARISON_1.0_vs_2.0.md section 3].
 The explanation (a restricted model versus a free curve) is plausible but was not tested separately. Say it as "my reading", not as a result.
 
 ### 14. Is an 8x speedup meaningful when the exact pricer is already fast?
@@ -654,15 +654,15 @@ Evidence: 5.85 s against 0.73 s per day, 8.0x [7.4, 8.7], with 11.6x fewer exact
 
 **Say:** "Four things: widen and retrain the surrogate, give it the jumps, untangle what the structure/state design really does, and test trading with real bid/ask."
 
-(1) Retrain the surrogate with a wider box (16% of exact optima lie outside it) and a longer budget, and test whether data-only still beats hybrid [results/pinn/README.md, results/pinn_calib/README.md]. (2) A PINN with a jump term so it can price the headline model [DECISIONS.md decision 3]. (3) Separate the structure/state split from the walk-forward refits (the waterfall cannot), and test independent jump fits plus misfit on the full test period [results/attribution/README.md].
+(1) Retrain the surrogate with a wider box (16% of exact optima lie outside it) and a longer budget, and test whether data-only still beats hybrid [results/pinn/README.md, results/pinn_calib/README.md]. (2) A PINN with a jump term so it can price the headline model [docs/DECISIONS.md decision 3]. (3) Separate the structure/state split from the walk-forward refits (the waterfall cannot), and test independent jump fits plus misfit on the full test period [results/attribution/README.md].
 (4) Fix the pricer's integration spacing for 1-year options with extreme parameters [results/pricer_validation/README.md]. (5) Extend the 118-day experiments to all test days and search wider than the grid edges. (6) A trading study with bid/ask quotes. (7) Model the exact expiry time for the shortest options.
 
 ### Three extra questions to be ready for
 
-**E0. Is your benchmark too weak?** Partly, and say so first. **Say:** "The benchmark I used for the headline repeats its edge value outside the strikes yesterday quoted, which is a weak rule for 6.5% of quotes. Against a second benchmark that continues the wings linearly, the lead falls from 0.202 to 0.045 vol points, still statistically clear and ahead on 71% of days. Inside the quoted strikes, 93.5% of quotes, the benchmark is slightly better than my model, by 0.012 vol points. So the model's value is in extrapolating to strikes that were not quoted yesterday. I added the linear-wing benchmark after an independent check, tried only one version, and have not tested stronger ones such as an SVI continuation." [results/benchmark_check/summary.csv, README.md, DECISIONS.md decision 12]
+**E0. Is your benchmark too weak?** Partly, and say so first. **Say:** "The benchmark I used for the headline repeats its edge value outside the strikes yesterday quoted, which is a weak rule for 6.5% of quotes. Against a second benchmark that continues the wings linearly, the lead falls from 0.202 to 0.045 vol points, still statistically clear and ahead on 71% of days. Inside the quoted strikes, 93.5% of quotes, the benchmark is slightly better than my model, by 0.012 vol points. So the model's value is in extrapolating to strikes that were not quoted yesterday. I added the linear-wing benchmark after an independent check, tried only one version, and have not tested stronger ones such as an SVI continuation." [results/benchmark_check/summary.csv, README.md, docs/DECISIONS.md decision 12]
 
-**E1. Is the "shared slow parameters" design your main idea?** No. It was the original motivation of version 2 and the waterfall shows it does not help: the diffusion model gets slightly worse (+0.08 vol points next day, p = 0.003) and independent jump fits forecast better (1.142) than the walk-forward jump model (1.254). The gain comes from the IV-space objective, the global multi-start with the kappa ordering and jumps; yesterday's misfit adds -0.155. It is kept only because the finished results were produced with it [results/attribution/waterfall.csv; DECISIONS.md decision 11].
-(Refitting every 10 days instead of every 200 matters: 1.48 against 1.91 over the decade, but that is about refit frequency, not the split [COMPARISON_1.0_vs_2.0.md section 3].)
+**E1. Is the "shared slow parameters" design your main idea?** No. It was the original motivation of version 2 and the waterfall shows it does not help: the diffusion model gets slightly worse (+0.08 vol points next day, p = 0.003) and independent jump fits forecast better (1.142) than the walk-forward jump model (1.254). The gain comes from the IV-space objective, the global multi-start with the kappa ordering and jumps; yesterday's misfit adds -0.155. It is kept only because the finished results were produced with it [results/attribution/waterfall.csv; docs/DECISIONS.md decision 11].
+(Refitting every 10 days instead of every 200 matters: 1.48 against 1.91 over the decade, but that is about refit frequency, not the split [docs/COMPARISON_1.0_vs_2.0.md section 3].)
 
 **E2. Is the pricer accurate?** Yes: at most 1.5e-6 vol points from an independent COS pricer on 18,071 real-chain points; Lewis and COS agree to 1.3e-9 relative; Monte Carlo agrees at all 70 points (largest |z| 1.98). One documented corner case: 1-year options with extreme parameters, up to 1.0e-4 vol points, caused by the integration spacing [results/pricer_validation/README.md].
 
@@ -672,6 +672,6 @@ Evidence: 5.85 s against 0.73 s per day, 8.0x [7.4, 8.7], with 11.6x fewer exact
 
 # PART F. Where earlier text in the repository is out of date
 
-Older text that the later findings overturned was corrected on 9 October 2026 in `README.md`, `dh2/struct.py` (docstring), `COMPARISON_1.0_vs_2.0.md` and `AUDIT.md`: the structure/state split is not shown to help, and jumps, the IV-space objective and the global multi-start each matter. If you meet an older copy of those files, read it with these corrections in mind. Still worth knowing:
-- `COMPARISON_1.0_vs_2.0.md` and `AUDIT.md` quote 99.1% of 1.0 surfaces with several equally good parameter sets next to 2.0 numbers; the 2.0 identifiability study finds fewer distinct sets (1.27 on average, 16% of days with two or more) because the definitions differ and the kappa ordering removes duplicates [results/identifiability/README.md].
-- `results/report.md` section 10 and `results/tables/trading_summary.*` list the "one day later" rows without their signal thresholds; the hedged ones use no threshold (4,525 trades) while the signal-day rows use 1.0 vol point. The matched table in `COMPARISON_1.0_vs_2.0.md` is the fair comparison.
+Older text that the later findings overturned was corrected on 9 October 2026 in `README.md`, `dh2/struct.py` (docstring), `docs/COMPARISON_1.0_vs_2.0.md` and `docs/AUDIT.md`: the structure/state split is not shown to help, and jumps, the IV-space objective and the global multi-start each matter. If you meet an older copy of those files, read it with these corrections in mind. Still worth knowing:
+- `docs/COMPARISON_1.0_vs_2.0.md` and `docs/AUDIT.md` quote 99.1% of 1.0 surfaces with several equally good parameter sets next to 2.0 numbers; the 2.0 identifiability study finds fewer distinct sets (1.27 on average, 16% of days with two or more) because the definitions differ and the kappa ordering removes duplicates [results/identifiability/README.md].
+- `results/report.md` section 10 and `results/tables/trading_summary.*` list the "one day later" rows without their signal thresholds; the hedged ones use no threshold (4,525 trades) while the signal-day rows use 1.0 vol point. The matched table in `docs/COMPARISON_1.0_vs_2.0.md` is the fair comparison.

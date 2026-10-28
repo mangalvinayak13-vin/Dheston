@@ -1,6 +1,6 @@
 # Is the model's lead just a wing-extrapolation effect?
 
-Script `exp_wing_benchmark.py`; tables `summary.csv` and `per_day.csv` in this folder. Test period 2022-01-03 onward, 1,173 days, mean of
+Script `scripts/exp_wing_benchmark.py`; tables `summary.csv` and `per_day.csv` in this folder. Test period 2022-01-03 onward, 1,173 days, mean of
 daily implied-volatility RMSE in vol points, paired block bootstrap (20-day blocks) for the intervals.
 
 **Why this exists.** The independent verification (`results/VERIFICATION.md`, finding L1) showed that the "time-scaled smile" benchmark

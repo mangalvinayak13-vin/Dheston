@@ -12,4 +12,4 @@ The box was built around the calibrated NIFTY parameters, which cluster at that 
 They are not general-purpose Double Heston pricers over arbitrary parameters. The practical hedging question is answered instead by the delta and gamma accuracy against the exact pricer
 (`results/pinn2/README.md`, Greeks columns), where the networks are scored on held-out real-chain points.
 
-The script (`exp_hedging.py`) is kept for the record; its parameter screen currently returns no sets.
+The script (`scripts/exp_hedging.py`) is kept for the record; its parameter screen currently returns no sets.

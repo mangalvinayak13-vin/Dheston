@@ -20,4 +20,4 @@ Live sites and their branches (`night-build`, `simple-text`) are untouched; the 
 
 Navigation order: Home, Live prices, Fast pricer, Trading, Results, How it works, Team, References.
 
-Numbers: every 2.0 number is read from the stored result files by `make_viva.py` and `build_dh2_site.py` (one command: `python3 make_viva.py && python3 build_dh2_site.py`); the site's JavaScript types none. After the last jobs finish (about 02:30 Wed 14 Oct) the same command updates everything.
+Numbers: every 2.0 number is read from the stored result files by `scripts/make_viva.py` and `scripts/build_dh2_site.py` (one command: `python3 scripts/make_viva.py && python3 scripts/build_dh2_site.py`); the site's JavaScript types none. After the last jobs finish (about 02:30 Wed 14 Oct) the same command updates everything.

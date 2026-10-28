@@ -1,6 +1,6 @@
 # Viva sheet: likely examiner questions and honest, verified answers (generated Wed 14 Oct 2026 18:28 from the result files)
 
-Numbers refresh when `make_viva.py` is re-run on the freeze day. Answers say plainly where a result is a limit.
+Numbers refresh when `scripts/make_viva.py` is re-run on the freeze day. Answers say plainly where a result is a limit.
 
 **1. What did you build?**
 A pipeline that prices options with the Double Heston model (two independent variance factors), fits it to real NSE option chains, and uses neural networks as fast stand-ins ("surrogates") for the slow exact pricer, so calibration is much cheaper. Everything is tested against the exact pricer.

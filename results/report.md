@@ -19,7 +19,7 @@ On the 1173 test days the jump model plus yesterday's misfit has a mean next-day
 | jump model | model | 1.734 | 1.201 | [1.053, 1.372] | -0.035 | [-0.095, +0.028] |
 | jump model + misfit | model | 1.317 | 1.034 | [0.915, 1.171] | -0.202 | [-0.227, -0.181] |
 
-*Dev = 2016-2021, Test = 2022 onward; test days: 1173, development days: 1256. Difference is against the best benchmark on the test period (time-scaled smile); negative = better. Intervals: 95% moving-block bootstrap (dh2.report, final_table.py logic).*
+*Dev = 2016-2021, Test = 2022 onward; test days: 1173, development days: 1256. Difference is against the best benchmark on the test period (time-scaled smile); negative = better. Intervals: 95% moving-block bootstrap (dh2.report, scripts/final_table.py logic).*
 
 Figures: `figures/03_model_comparison.png`, `figures/02_error_by_year.png`, `figures/01_summary_panel.png`.
 
@@ -283,9 +283,9 @@ Figures: `figures/34_benchmark_inside_outside.png`.
 
 ## 13. Forecast variants: what the model's own dynamics add
 
-hybrids.py stores seven forecasts per model; the main tables show two (model with today's state, and plus yesterday's misfit). For the jump model, the model's own one-day mean reversion changes the error by -0.002 [-0.006, +0.001], the leverage update by +0.090, leverage plus misfit is +0.102 worse than the misfit alone, and yesterday's smile plus the model-implied change is +0.084 worse than yesterday's smile. The forecasting value of the model is its state plus yesterday's misfit; for the jump model its own dynamics add nothing. For single Heston the variants are slightly better (mean reversion -0.016, leverage -0.038, leverage plus misfit -0.034 against the misfit alone, an interval that includes zero); for the diffusion model mean reversion changes the error by -0.006 and the leverage update makes it worse (+0.173).
+scripts/hybrids.py stores seven forecasts per model; the main tables show two (model with today's state, and plus yesterday's misfit). For the jump model, the model's own one-day mean reversion changes the error by -0.002 [-0.006, +0.001], the leverage update by +0.090, leverage plus misfit is +0.102 worse than the misfit alone, and yesterday's smile plus the model-implied change is +0.084 worse than yesterday's smile. The forecasting value of the model is its state plus yesterday's misfit; for the jump model its own dynamics add nothing. For single Heston the variants are slightly better (mean reversion -0.016, leverage -0.038, leverage plus misfit -0.034 against the misfit alone, an interval that includes zero); for the diffusion model mean reversion changes the error by -0.006 and the leverage update makes it worse (+0.173).
 
-**The forecast variants of hybrids.py on the test period (mean next-day error, vol points); the jump model is the headline model**
+**The forecast variants of scripts/hybrids.py on the test period (mean next-day error, vol points); the jump model is the headline model**
 
 | Model | Forecast | Dev | Test | Compared with | Test minus that forecast | 95% interval of the difference | Days better |
 |---|---|---|---|---|---|---|---|
@@ -309,7 +309,7 @@ hybrids.py stores seven forecasts per model; the main tables show two (model wit
 | single Heston | model + leverage update + yesterday's misfit | 1.774 | 1.382 | model + yesterday's misfit | -0.034 | [-0.072, +0.003] | 48% |
 | single Heston | yesterday's smile + model-implied change | 1.877 | 1.435 | yesterday's smile (no model) | -0.032 | [-0.068, +0.005] | 49% |
 
-*Negative difference = the forecast in the row is better than the one it is compared with. Source: results/tables/forecast_variants.csv (exp_variants_table.py); the full table with the difference to the time-scaled smile is results/tables/forecast_variants.md.*
+*Negative difference = the forecast in the row is better than the one it is compared with. Source: results/tables/forecast_variants.csv (scripts/exp_variants_table.py); the full table with the difference to the time-scaled smile is results/tables/forecast_variants.md.*
 
 
 ## How to reproduce

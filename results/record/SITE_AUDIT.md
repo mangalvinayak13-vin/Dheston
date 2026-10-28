@@ -49,7 +49,7 @@
 | trading.html | 5% stake profit (fixed) | 2,46,784 | trading_reality_check/stake_table.csv | ok |
 | trading.html | 5% stake worst day | -15% | same | ok |
 | trading.html | mean daily return 2016 to 2021 | -1.72% | same pickle, development days | ok |
-| evidence.html | network training runs | 425 | results/record (make_record.py) | ok |
+| evidence.html | network training runs | 425 | results/record (scripts/make_record.py) | ok |
 | evidence.html | optimiser steps (million) | 12.4 million | results/record | ok |
 | evidence.html | hours of project time | 151 | results/record | ok |
 | index.html | ticker: last NIFTY 50 close | 22,776.10 | data/nse_index/2026-10-06.csv | ok |

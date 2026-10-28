@@ -1,6 +1,6 @@
 # Per-trade sureness score (first version)
 
-Script: `exp_sureness.py`. Logistic regression fitted on 2016-2021 trades only; features known at signal time: log(1 + |edge|), whether the other signal agrees, log(days to expiry),
+Script: `scripts/exp_sureness.py`. Logistic regression fitted on 2016-2021 trades only; features known at signal time: log(1 + |edge|), whether the other signal agrees, log(days to expiry),
 log(option price relative to that day's median). Score = predicted probability the trade's net P&L at 2% cost per side is positive. Judged on 2022-01-01 on, by quartile of the development-period score.
 `buckets_test.csv` has every number; bucket 3 = most sure.
 

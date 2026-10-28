@@ -63,6 +63,29 @@ full numbers.
   possibly superseded by `outputs/consolidated_results.json` unless you've
   checked the two agree.
 
+- `website/` — the live public site: static pages and JavaScript, plus the pricing API in
+  `website/api/`. Run it locally with `python3 website/serve.py`. It is deployed to Vercel
+  from this folder. `website/tools/` holds the content, export and check scripts
+  (`tools/content.py` is the wording; `python3 website/tools/export.py` writes
+  `website/assets/data/content.json`). It reads `legacy_streamlit_site/models.py` for the pricer.
+- `designs/` — the design explorations and the generators for the site's data
+  (`designs/gen`). `site_spec/INTERFACE_SPEC.md` is the interface spec for the site rebuild.
+- `single_heston_pinn/` — the single-factor Heston PINN research (`src`, `scripts`,
+  `research`, `outputs`).
+- `experiments/` — the frozen experiment runs (NIFTY, BTC, ETH and others, `dh_pinn_v5`),
+  each with its own artifacts and manifest. Do not move or edit files here: the manifests
+  and frozen sources record exact paths. `evidence/` holds the frozen pre-registration
+  records and run hashes of the R2 comparison.
+- `data/` — datasets: `final_r2_clean_10000` (and its replay), `processed`, `splits`,
+  `synthetic`. `market_data_audit/` is the stage A audit.
+- `scripts/` — the G2 ambiguity and identifiability analyses, the cloud run and the
+  `mentor_dh_pinn` tools. `models/` — the ANN and PINN model definitions. `configs/` —
+  experiment configurations. `tests/` — the test suite.
+- `handoff/` — teammate handoff notes. `checkpoints/` — an empty placeholder.
+- Reports at the top: `CHANGELOG.md`, `DOUBLE_HESTON_REPORT.md` (the project explained from
+  the ground up), `HESTON_PINN_MODELS.md`, and the website build notes in
+  `docs/website_build_log/` (`NIGHT_PLAN.md`, `PROGRESS.md`, `MORNING_REPORT.md`).
+
 ## Three bugs found and fixed in the real-market pipeline
 
 Documented in detail in `check_corner_bug.py`, `check_corner_bug2.py`, and the

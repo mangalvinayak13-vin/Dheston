@@ -14,4 +14,4 @@ check against cache: {'checked': 2470, 'mismatched_days': (0, []), 'surface_days
 9   2025    248                248         394283   231973  117533
 10  2026    187                187         331626   194534  103027
 11   ALL   2470               2470        5254005  1517128  736313
-wrote /Users/vinayakmangal/Everything related to my projects/Dheston/results/dq
+wrote <repo>/results/dq

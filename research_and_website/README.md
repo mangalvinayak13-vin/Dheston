@@ -48,9 +48,9 @@ full numbers.
   deleted, since each one documents how a real bug was found and verified fixed.
 - `outputs/` — every experiment's results. `outputs/ambiguity/`,
   `outputs/g8/`, `outputs/market_wide/`, and `outputs/option_backtest/` hold the
-  current, verified-correct real-market results; a handful of `*_backup` and
-  `*_smoke` subdirectories are deliberately-kept scratch output from debugging,
-  not part of any reported result.
+  current, verified-correct real-market results. The scratch output from
+  debugging (the `*_backup` and `*_smoke` subdirectories) has been removed, since
+  it was not part of any reported result; it remains in the git history.
 - `legacy_streamlit_site/` — the source of the project's exhibition website
   (a live Black-Scholes/Heston/Double Heston pricing calculator, calibrated
   against real NSE/Upstox option chains), archived here as reference for a

@@ -1,2 +1,0 @@
-day,sec_c2_recorded,sec_exact,sec_accel,speedup_wall,calls_exact,calls_accel,loadavg1_before,other_python_cpu_pct_before,cost_exact,cost_c2_cached_exact,reproduces_c2_cache_surface_gap_volpts
-2022-06-03,24.041585206985474,23.92607458299608,4.0873441669973545,5.853697072094777,1380,124,11.8203125,466.2,33.711540574200114,33.711540574200114,0.0

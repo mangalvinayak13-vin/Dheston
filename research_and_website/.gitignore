@@ -88,6 +88,12 @@ outputs/metrics/smoke_test/data/
 outputs/metrics/smoke_test/smoke_predictions.csv
 outputs/metrics/smoke_test/parameter_evaluation/parameter_predictions_and_errors.csv
 
+# Scratch output of quick/smoke test runs, debugging backups, and the pre-fix web exports
+outputs/*_smoke*/
+outputs/*_backup/
+outputs/classical_quick/
+web_outputs*/
+
 # --- shipped research artefacts -------------------------------------------------
 # The blanket *.pt / *.npz / *.parquet rules above keep scratch output out of the
 # repository. The paths below are deliverables, not scratch: teammates must be able to

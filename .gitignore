@@ -10,6 +10,8 @@ results/_cache/
 results/pinn_calib/_cache/
 # demo-scale output of `python -m dh2.run_all --quick`, regenerated in about 5 minutes
 results_quick/
+# scratch output of the 3-day FS_SMOKE=1 test of the fs_*.py scripts (see fs_common.py)
+results/full_sample_smoke/
 # PINN checkpoints: only the two shipped models are kept; the seed/ablation checkpoints are rebuilt by dh2/pinn/experiments.py
 results/pinn/checkpoints/*.pt
 !results/pinn/checkpoints/final.pt

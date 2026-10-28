@@ -16,7 +16,7 @@ What is scored (every number with the EXACT pricer; the surrogate never appears 
   rmse         same-day implied-vol RMSE over every quote, and its paired difference with the reference solution.
   time         wall time and exact-pricer evaluations, reported last and never used to choose.
 Selection rule (design stage, development days only): the lowest mean log cost ratio; candidates within 0.0005 of it are tied and the tie is
-broken by the worst day, then by the mean time.  Methods on test days: 'accel' (the frozen accelerated fit), 'exact4_fd' (dh2.calib.fit_day,
+broken by the worst day (also to within 0.0005), then by the mean time.  Methods on test days: 'accel' (the frozen accelerated fit), 'exact4_fd' (dh2.calib.fit_day,
 the published recipe: 4 starts, finite differences, 120 evaluations) and 'exact4_conv' (the same starts with the analytic Jacobian, run to
 convergence: the quality-matched exact competitor).
 """
@@ -245,13 +245,14 @@ def design(model: str, synthetic: bool) -> None:
                                                within_0p1=("log_ratio", lambda v: float(np.mean(v <= np.log(1.001)))), mean_sec=("sec", "mean"),
                                                n_days=("day", "nunique")).reset_index()
     best = g.mean_log_ratio.min()
-    tied = g[g.mean_log_ratio <= best + TIE].sort_values(["worst", "mean_sec"])
+    tied = g[g.mean_log_ratio <= best + TIE]
+    tied = tied[tied.worst <= tied.worst.min() + TIE].sort_values("mean_sec")     # worst days within TIE are tied too, so rounding never decides
     pick = tied.iloc[0]
     g.to_csv(out / f"design_{model}.csv", index=False)
     cfg = DESIGN_GRID[model][pick.config]
     frozen = {"model": model, "surrogate": pick.surrogate, "checkpoints": [str(p.relative_to(ROOT)) for p in SURROGATES[pick.surrogate]],
               "config_name": pick.config, "config": asdict(cfg), "design_days": sorted({S.day.isoformat() for S in dev}),
-              "rule": f"lowest mean log(cost/reference) on development days; within {TIE} tied, broken by the worst day, then the mean time",
+              "rule": f"lowest mean log(cost/reference) on development days; within {TIE} tied, broken by the worst day (within {TIE} tied), then the mean time",
               "design_table": f"design_{model}.csv", "synthetic": synthetic}
     (out / f"frozen_config_{model}.json").write_text(json.dumps(frozen, indent=1, default=str))
     print(g.to_string(index=False, float_format=lambda v: f"{v:.5f}"))
@@ -275,14 +276,16 @@ def test(model: str, synthetic: bool) -> None:
     _, days = world(model, synthetic)
     path = out / "_cache" / f"test_{model}.pkl"
     res = load_cache(path)
+    choice = [fr["surrogate"], fr["config_name"]]
     for S in days:
         key = str(S.day)
-        if key in res:
+        if key in res and res[key].get("frozen") == choice:
             continue
-        rec = {"accel": fit_record(lambda: CP.fit_day_pinn(sur, S, cfg), S, model),
-               "exact4_fd": fit_record(lambda: CP.fit_day_exact(S, model=model), S, model),
-               "exact4_conv": fit_record(lambda: CP.fit_day_exact(S, model=model, jac="exact", tol=1e-12, max_nfev=2000), S, model),
-               "n": S.n, "n_exp": len(S.T)}
+        rec = res.get(key) or {"exact4_fd": fit_record(lambda: CP.fit_day_exact(S, model=model), S, model),
+                               "exact4_conv": fit_record(lambda: CP.fit_day_exact(S, model=model, jac="exact", tol=1e-12, max_nfev=2000), S, model),
+                               "n": S.n, "n_exp": len(S.T)}
+        rec["accel"] = fit_record(lambda: CP.fit_day_pinn(sur, S, cfg), S, model)    # redone whenever the frozen choice changes; the exact fits are kept
+        rec["frozen"] = choice
         res[key] = rec
         save_cache(res, path)
         print(f"test {model} {key}: " + "  ".join(f"{m} {rec[m]['cost']:.5g} ({rec[m]['sec']:.0f}s)" for m in ("accel", "exact4_fd", "exact4_conv")), flush=True)
@@ -301,6 +304,9 @@ def report(model: str, synthetic: bool) -> None:
     res = load_cache(out / "_cache" / f"test_{model}.pkl")
     if not res:
         raise SystemExit("no test results")
+    fr, _ = load_frozen(model, synthetic)
+    if any(r.get("frozen") != [fr["surrogate"], fr["config_name"]] for r in res.values()):
+        raise SystemExit("some test results come from another frozen choice: run the test stage again")
     methods = ("accel", "exact4_fd", "exact4_conv")
     rows = []
     for day, rec in sorted(res.items()):

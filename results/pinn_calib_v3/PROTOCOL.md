@@ -36,6 +36,9 @@ Driver: `exp_pinn_calib_v3.py`. Code: `dh2/calib_pinn.py` (QUALITY, QUALITY_J), 
   converged exact-Jacobian polish).
 * Rule: the lowest mean log(cost / reference) over the design days; candidates within 0.0005 of it are tied, and the tie is broken by the worst day, then by the
   mean wall time. Written to frozen_config_<model>.json with the checkpoint paths; the test stage refuses to start without it.
+* Clarification (2026-10-28, still before any real-data run): worst days within 0.0005 of each other are tied as well, and the mean wall time decides.
+  Found on the synthetic study: every configuration reached the reference on every design day (log ratios of order 1e-12), and the exact worst-day values
+  differed only by rounding, which would otherwise have made the choice.
 
 ## Targets (pass / fail, reported either way)
 * accel: mean log(cost / reference) <= 0.001; at least 95% of test days within 0.1% of the reference; no day more than 1% worse.

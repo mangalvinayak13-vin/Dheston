@@ -54,6 +54,7 @@ FS = calib.F_SCALE
 _U_OF_THETA = {0: 1, 1: 2, 2: 3, 3: 4, 5: 7, 6: 8, 7: 9}
 _SMALL = 1e-12
 _P_MODEL = {10: "dh", 13: "dhj"}
+SAME_OPTIMUM = 1e-8          # relative cost gap below which two converged polishes found the same optimum (they differ by rounding, about 1e-11)
 
 
 def model_of(sur) -> str:
@@ -562,11 +563,14 @@ def fit_day_pinn(sur, S: Surface, cfg: PinnConfig = DEFAULT, polish_starts: np.n
     t1, c1 = time.perf_counter(), time.process_time()
     cands = [polish(S, idx, u, cfg.polish_nfev, model, cfg.polish_jac, cfg.polish_tol) for u in all_starts]
     t2, c2 = time.perf_counter(), time.process_time()
-    i_best = int(np.argmin([c["cost"] for c in cands]))
-    best = cands[i_best]
-    best_from = "surrogate" if i_best < len(starts) else "extra"
+    costs = np.array([c["cost"] for c in cands])
+    best = cands[int(np.argmin(costs))]
+    cost_sur = float(costs[:len(starts)].min())
+    cost_extra = float(costs[len(starts):].min()) if len(costs) > len(starts) else float("nan")
+    best_from = "surrogate" if cost_sur <= best["cost"] * (1 + SAME_OPTIMUM) else "extra"
     out.update(idx=idx, u=best["u"], cost=best["cost"], cands=cands, starts=all_starts, n_surrogate_starts=len(starts), box_limited=box_lim,
-               best_from=best_from, n_guard_starts=n_guard, n_polish_calls=int(sum(c["n_calls"] for c in cands)),
+               best_from=best_from, cost_surrogate_cands=cost_sur, cost_extra_cands=cost_extra, n_guard_starts=n_guard,
+               n_polish_calls=int(sum(c["n_calls"] for c in cands)),
                n_exact_calls=int(out["n_correct_calls"] + sum(c["n_calls"] for c in cands)), n_exact_jac=int(sum(c["n_jac_calls"] for c in cands)),
                t_polish=t2 - t1, t_total=t2 - t0, cpu_polish=c2 - c1, cpu_total=c2 - c0)
     return out

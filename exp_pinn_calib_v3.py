@@ -195,7 +195,8 @@ def fit_record(fn, S, model) -> dict:
     sc = CP.score(f["u"], S, M.thin(S, 14), model)
     return {"u": np.asarray(f["u"], float), "cost": sc["cost"], "rmse": sc["rmse"], "sec": time.perf_counter() - t0, "cpu": time.process_time() - c0,
             "n_exact": int(f.get("n_exact_calls", 0)), "n_jac": int(f.get("n_exact_jac", 0)), "box_limited": bool(f.get("box_limited", False)),
-            "best_from": f.get("best_from", "exact")}
+            "best_from": f.get("best_from", "exact"), "cost_sur": float(f.get("cost_surrogate_cands", np.nan)),
+            "cost_extra": float(f.get("cost_extra_cands", np.nan))}
 
 
 # ------------------------------------------------------------------ stages
@@ -319,6 +320,8 @@ def report(model: str, synthetic: bool) -> None:
                         f"sec_{m}": rec[m]["sec"], f"beat_ref_stage_{m}": bool(rec[m]["cost"] < rc_stage * (1 - 1e-9))})
         row["box_limited_accel"] = rec["accel"]["box_limited"]
         row["best_from_accel"] = rec["accel"].get("best_from", "")
+        cs, ce = rec["accel"].get("cost_sur", np.nan), rec["accel"].get("cost_extra", np.nan)     # diagnostic: the surrogate candidates without the exact starts
+        row["log_ratio_accel_surrogate_alone"] = row["log_ratio_accel"] + np.log(cs / np.fmin(cs, ce)) if np.isfinite(cs) else np.nan
         rows.append(row)
     d = pd.DataFrame(rows)
     d.to_csv(out / f"per_day_{model}.csv", index=False)
@@ -334,6 +337,11 @@ def report(model: str, synthetic: bool) -> None:
     qt = pd.DataFrame(q)
     qt["share_best_from_surrogate"] = np.where(qt.method == "accel", float(np.mean(d.best_from_accel == "surrogate")), np.nan)
     qt["share_box_limited"] = np.where(qt.method == "accel", float(np.mean(d.box_limited_accel)), np.nan)
+    sa = d.log_ratio_accel_surrogate_alone.dropna().to_numpy()
+    for k, v in (("mean_log_ratio_surrogate_alone", np.mean(sa) if len(sa) else np.nan),
+                 ("share_surrogate_alone_within_0.1pct", np.mean(sa <= np.log(1.001)) if len(sa) else np.nan),
+                 ("share_surrogate_alone_within_1pct", np.mean(sa <= np.log(1.01)) if len(sa) else np.nan)):
+        qt[k] = np.where(qt.method == "accel", float(v), np.nan)
     qt.to_csv(out / f"quality_{model}.csv", index=False)
     a = qt[qt.method == "accel"].iloc[0]
     verdict = {"mean_log_ratio": bool(a.mean_log_ratio <= TARGETS["mean_log_ratio_max"]),

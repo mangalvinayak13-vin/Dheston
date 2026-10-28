@@ -39,6 +39,10 @@ Driver: `exp_pinn_calib_v3.py`. Code: `dh2/calib_pinn.py` (QUALITY, QUALITY_J), 
 * Clarification (2026-10-28, still before any real-data run): worst days within 0.0005 of each other are tied as well, and the mean wall time decides.
   Found on the synthetic study: every configuration reached the reference on every design day (log ratios of order 1e-12), and the exact worst-day values
   differed only by rounding, which would otherwise have made the choice.
+* Clarification (2026-10-28, still before any real-data run): share_best_from_surrogate counts a day for the surrogate when a surrogate-started candidate
+  reaches the best cost to within a relative 1e-8. The same optimum reached from both kinds of start differs only by rounding (about 1e-11), and the first
+  synthetic day was otherwise credited to the exact starts. Added diagnostic, exploratory and never used to choose: the surrogate candidates alone
+  (mean log ratio, shares within 0.1% and 1%), which separates the network's contribution from the exact starts'.
 
 ## Targets (pass / fail, reported either way)
 * accel: mean log(cost / reference) <= 0.001; at least 95% of test days within 0.1% of the reference; no day more than 1% worse.

@@ -8,6 +8,8 @@
     layouts with the day's own numbers of quotes and expiries) instead of the NSE data, written to results/pinn_calib_v3_synthetic/: the
     container check of the pipeline and the synthetic study (dhj well specified, dh misspecified as on the real data).
     PINNCAL3_NDAYS=k limits every day list to k days (smoke runs).
+    --workers N (or PINNCAL3_WORKERS=N) runs N days at a time, one per core, in the reference, design and test stages.  Results are the same;
+    the per-day times in the tables are then measured with the cores busy, so compare times only within one run.
 
 What is scored (every number with the EXACT pricer; the surrogate never appears in a metric):
   cost ratio   log(cost / reference cost) per day, where the reference is the best exact cost found by the reference stage or by ANY method on that
@@ -167,6 +169,32 @@ def save_cache(obj: dict, path: Path) -> None:
     tmp.replace(path)
 
 
+WORKERS = int(os.environ.get("PINNCAL3_WORKERS", "1"))        # --workers N: that many days at a time, one per core (the parent alone writes the caches)
+_SUR: dict = {}
+
+
+def _init_worker() -> None:
+    torch.set_num_threads(1)
+
+
+def run_jobs(fn, jobs, workers: int):
+    """fn(job) for every job, yielded as each finishes; with workers > 1 in separate processes (completion order)."""
+    jobs = list(jobs)
+    if workers <= 1 or len(jobs) <= 1:
+        for j in jobs:
+            yield fn(j)
+        return
+    from multiprocessing import Pool
+    with Pool(min(workers, len(jobs)), initializer=_init_worker) as pool:
+        yield from pool.imap_unordered(fn, jobs)
+
+
+def _surrogate(name: str, model: str):                         # one load per process
+    if (name, model) not in _SUR:
+        _SUR[(name, model)] = load_surrogate(name, model)
+    return _SUR[(name, model)]
+
+
 def load_surrogate(name: str, model: str):
     from dh2.pinn.surrogate import EnsembleSurrogate
     from dh2.pinn2.jumpmix import JumpMixSurrogate
@@ -200,25 +228,33 @@ def fit_record(fn, S, model) -> dict:
 
 
 # ------------------------------------------------------------------ stages
-def reference(model: str, synthetic: bool) -> None:
+def _reference_job(job):
+    S, model, synthetic = job
+    extra = [calib.from_phys("dhj", S.truth)] if (synthetic and model == "dhj") else ([] if synthetic else cached_solutions(model, S.day))
+    r = CP.fit_day_reference(S, model, extra_starts=extra, n_sobol=32, seed=S.day.toordinal() % (2**31 - 1))
+    sc = CP.score(r["u"], S, M.thin(S, 14), model)
+    return str(S.day), {"u": r["u"], "cost": r["cost"], "rmse": sc["rmse"], "n_starts": r["n_starts"], "sec": r["t_total"],
+                        "costs": np.array([q["cost"] for q in r["runs"]])}
+
+
+def reference(model: str, synthetic: bool, workers: int = 1) -> None:
     out = out_dir(synthetic)
     path = out / "_cache" / f"reference_{model}.pkl"
     res = load_cache(path)
     dev, test = world(model, synthetic)
-    for S in dev + test:
-        key = str(S.day)
-        if key in res:
-            continue
-        extra = [calib.from_phys("dhj", S.truth)] if (synthetic and model == "dhj") else ([] if synthetic else cached_solutions(model, S.day))
-        r = CP.fit_day_reference(S, model, extra_starts=extra, n_sobol=32, seed=S.day.toordinal() % (2**31 - 1))
-        sc = CP.score(r["u"], S, M.thin(S, 14), model)
-        res[key] = {"u": r["u"], "cost": r["cost"], "rmse": sc["rmse"], "n_starts": r["n_starts"], "sec": r["t_total"],
-                    "costs": np.array([q["cost"] for q in r["runs"]])}
+    for key, rec in run_jobs(_reference_job, [(S, model, synthetic) for S in dev + test if str(S.day) not in res], workers):
+        res[key] = rec
         save_cache(res, path)
-        print(f"reference {model} {key}: cost {r['cost']:.6g} rmse {sc['rmse']:.4f} ({r['t_total']:.0f}s)", flush=True)
+        print(f"reference {model} {key}: cost {rec['cost']:.6g} rmse {rec['rmse']:.4f} ({rec['sec']:.0f}s)", flush=True)
 
 
-def design(model: str, synthetic: bool) -> None:
+def _design_job(job):
+    name, cname, cfg, S, model = job
+    sur = _surrogate(name, model)
+    return (name, cname, str(S.day)), fit_record(lambda: CP.fit_day_pinn(sur, S, cfg), S, model)
+
+
+def design(model: str, synthetic: bool, workers: int = 1) -> None:
     out = out_dir(synthetic)
     ref = load_cache(out / "_cache" / f"reference_{model}.pkl")
     dev, _ = world(model, synthetic)
@@ -227,16 +263,13 @@ def design(model: str, synthetic: bool) -> None:
         raise SystemExit(f"run the reference stage first ({len(missing)} design days have no reference)")
     path = out / "_cache" / f"design_{model}.pkl"
     res = load_cache(path)
-    for name in SURROGATES:
-        sur = load_surrogate(name, model)
-        for cname, cfg in DESIGN_GRID[model].items():
-            for S in dev:
-                key = (name, cname, str(S.day))
-                if key in res:
-                    continue
-                res[key] = fit_record(lambda: CP.fit_day_pinn(sur, S, cfg), S, model)
-                save_cache(res, path)
-            print(f"design {model} {name} {cname}: done", flush=True)
+    jobs = [(name, cname, cfg, S, model) for name in SURROGATES for cname, cfg in DESIGN_GRID[model].items() for S in dev
+            if (name, cname, str(S.day)) not in res]
+    for key, rec in run_jobs(_design_job, jobs, workers):
+        res[key] = rec
+        save_cache(res, path)
+        if all((key[0], key[1], str(S.day)) in res for S in dev):
+            print(f"design {model} {key[0]} {key[1]}: done", flush=True)
     rows = []
     for (name, cname, day), r in res.items():
         rc = min(ref[day]["cost"], min(v["cost"] for k, v in res.items() if k[2] == day))
@@ -270,23 +303,27 @@ def load_frozen(model: str, synthetic: bool):
     return fr, CP.PinnConfig(**c)
 
 
-def test(model: str, synthetic: bool) -> None:
+def _test_job(job):
+    S, model, name, cfg, choice, prev = job
+    sur = _surrogate(name, model)
+    rec = prev or {"exact4_fd": fit_record(lambda: CP.fit_day_exact(S, model=model), S, model),
+                   "exact4_conv": fit_record(lambda: CP.fit_day_exact(S, model=model, jac="exact", tol=1e-12, max_nfev=2000), S, model),
+                   "n": S.n, "n_exp": len(S.T)}
+    rec["accel"] = fit_record(lambda: CP.fit_day_pinn(sur, S, cfg), S, model)    # redone whenever the frozen choice changes; the exact fits are kept
+    rec["frozen"] = choice
+    return str(S.day), rec
+
+
+def test(model: str, synthetic: bool, workers: int = 1) -> None:
     out = out_dir(synthetic)
     fr, cfg = load_frozen(model, synthetic)
-    sur = load_surrogate(fr["surrogate"], model)
     _, days = world(model, synthetic)
     path = out / "_cache" / f"test_{model}.pkl"
     res = load_cache(path)
     choice = [fr["surrogate"], fr["config_name"]]
-    for S in days:
-        key = str(S.day)
-        if key in res and res[key].get("frozen") == choice:
-            continue
-        rec = res.get(key) or {"exact4_fd": fit_record(lambda: CP.fit_day_exact(S, model=model), S, model),
-                               "exact4_conv": fit_record(lambda: CP.fit_day_exact(S, model=model, jac="exact", tol=1e-12, max_nfev=2000), S, model),
-                               "n": S.n, "n_exp": len(S.T)}
-        rec["accel"] = fit_record(lambda: CP.fit_day_pinn(sur, S, cfg), S, model)    # redone whenever the frozen choice changes; the exact fits are kept
-        rec["frozen"] = choice
+    jobs = [(S, model, fr["surrogate"], cfg, choice, res.get(str(S.day))) for S in days
+            if not (str(S.day) in res and res[str(S.day)].get("frozen") == choice)]
+    for key, rec in run_jobs(_test_job, jobs, workers):
         res[key] = rec
         save_cache(res, path)
         print(f"test {model} {key}: " + "  ".join(f"{m} {rec[m]['cost']:.5g} ({rec[m]['sec']:.0f}s)" for m in ("accel", "exact4_fd", "exact4_conv")), flush=True)
@@ -378,5 +415,9 @@ if __name__ == "__main__":
     ap.add_argument("stage", choices=["reference", "design", "test", "report"])
     ap.add_argument("--model", choices=["dh", "dhj"], default="dh")
     ap.add_argument("--synthetic", action="store_true")
+    ap.add_argument("--workers", type=int, default=WORKERS, help="days run at a time, one per core (reference, design and test stages); default PINNCAL3_WORKERS or 1")
     a = ap.parse_args()
-    {"reference": reference, "design": design, "test": test, "report": report}[a.stage](a.model, a.synthetic)
+    if a.stage == "report":
+        report(a.model, a.synthetic)
+    else:
+        {"reference": reference, "design": design, "test": test}[a.stage](a.model, a.synthetic, a.workers)

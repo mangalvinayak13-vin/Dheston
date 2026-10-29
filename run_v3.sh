@@ -11,6 +11,7 @@
 #   bash run_v3.sh wide-train     # 3 seeds x 400k steps, EMA (about 7-9 hours per seed)
 #   bash run_v3.sh wide-eval      # acceptance of the wide ensemble: real held-out chains, validity sets, jump mixing on every development day
 #   bash run_v3.sh calib dh       # v3 calibration study of the diffusion model: reference, design, test, report
+#                                 #   PINNCAL3_WORKERS=6 bash run_v3.sh calib dh  runs 6 days at a time, one per core (same results)
 #   bash run_v3.sh calib dhj      # the same for the jump model (headline model)
 #   bash run_v3.sh forecast dhj   # end-to-end: next-day forecasts from independent daily fits by each method (118 days; add 'all' for every day)
 #   bash run_v3.sh synthetic      # the container version of the study on synthetic surfaces (no NSE data needed)

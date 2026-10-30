@@ -1,9 +1,28 @@
 # PINN-integrated calibration v3: quality first
 
-**Status: code, tests and protocol are done; the real-data study has NOT been run yet.** It needs the NSE data cache and the walk-forward fits,
-which are not in git, and, for the jump model, the wide-box surrogate (results/pinn_wide). Run it with `bash run_v3.sh calib dh` and
-`bash run_v3.sh calib dhj`. Nothing in this folder may be quoted as a real-data result until `headline_<model>.json` exists.
+**Status: the real-data diffusion study (dh) has been run once, and the frozen method FAILED all three pre-registered targets (below). The jump-model study (dhj) has NOT been run.**
+It needs the wide-box surrogate (results/pinn_wide), which is untrained. Run it with `bash run_v3.sh calib dhj`.
 The pre-registered protocol is `PROTOCOL.md`.
+
+## Real-data result, diffusion model (`headline_dh.json`, `quality_dh.csv`, `per_day_dh.csv`, `multistart_dh.csv`)
+
+Run once on the Mac. The frozen choice (`frozen_config_dh.json`) is the 3-seed 400k hybrid ensemble with 64 starts and 4 polished candidates. The test list has 119 days, not the 118 of the protocol.
+
+| | accel (frozen) | exact4_conv | exact4_fd |
+|---|---|---|---|
+| mean log(cost / reference) | 0.0032 (95% interval 0.0011 to 0.0058) | 0.0042 | 0.0042 |
+| days within 0.1% of the reference | 94.1% | 89.1% | 89.1% |
+| days within 1% | 94.1% | 91.6% | 91.6% |
+| worst day | 8.6% | 8.6% | 8.6% |
+| mean time per day, with 6 days running at once | 7.8 s | 3.5 s | 10.1 s |
+
+- **Targets (mean at most 0.001; at least 95% of days within 0.1%; worst day at most 1%): all three missed.** The outcome stands as reported.
+- accel beat the exact recipe's 4 starts, missing 7 days against 13, but not by enough.
+- **All 7 days that accel missed have their best fit outside the network's box** (rho1 or rho2 near the calibrator's bounds, as found earlier). The network cannot propose starts there, and the exact starts did not reach it. 17.6% of all days have their best fit outside the box.
+- The network's candidates alone: mean 0.0055, 87.4% of days within 0.1%.
+- **Exploratory (`multistart_dh.csv`, never used to choose): a plain exact fit with k day-seeded Sobol starts, from the reference stage's own runs.** Within 0.1% of the best known cost: k = 4, 92.4%; k = 8, 96.6% (mean 0.0017, about 6.7 s); k = 12, 98.3% (about 10 s); k = 16, 100% (about 13.5 s). The reference is itself the best of these starts, so this comparison favours them; and no method beat the reference on any day.
+- Design: the chosen setting won by one design day (mean 0.00009 against about 0.0013 for the others, which each missed the same day by 6.8%).
+
 
 ## What changed relative to results/pinn_calib (v1) and the hybrid re-runs
 

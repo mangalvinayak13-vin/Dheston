@@ -8,6 +8,11 @@ results/pinn_calib_v3/PROTOCOL_MULTISTART.md (written before any run).
 """
 from __future__ import annotations
 
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")                 # before numpy: one thread per worker process
+
 import argparse
 import json
 import time

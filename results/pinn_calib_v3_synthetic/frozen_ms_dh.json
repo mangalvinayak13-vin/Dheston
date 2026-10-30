@@ -1,0 +1,24 @@
+{
+ "model": "dh",
+ "method": "ms",
+ "k": 4,
+ "n_recipe_starts": 4,
+ "seed_offset": 7919,
+ "synthetic": true,
+ "design_days": [
+  "2016-12-02",
+  "2017-01-06",
+  "2017-02-13",
+  "2017-03-22",
+  "2017-04-28",
+  "2017-06-05",
+  "2017-07-11",
+  "2017-08-16",
+  "2017-09-21",
+  "2017-10-30",
+  "2017-12-04",
+  "2018-01-09"
+ ],
+ "design_table": "ms_design_dh.csv",
+ "rule": "lowest mean log(cost/reference) on development days; within 0.0005 tied, broken by the worst day (within 0.0005 tied), then the mean time"
+}

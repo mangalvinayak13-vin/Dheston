@@ -13,6 +13,7 @@
 #   bash run_v3.sh calib dh       # v3 calibration study of the diffusion model: reference, design, test, report
 #                                 #   PINNCAL3_WORKERS=6 bash run_v3.sh calib dh  runs 6 days at a time, one per core (same results)
 #   bash run_v3.sh calib dhj      # the same for the jump model (headline model)
+#   bash run_v3.sh multistart dh  # study 2 (results/pinn_calib_v3/PROTOCOL_MULTISTART.md): plain exact multi-start; needs 'calib dh' done first. PINNCAL3_WORKERS=6 works here too
 #   bash run_v3.sh forecast dhj   # end-to-end: next-day forecasts from independent daily fits by each method (118 days; add 'all' for every day)
 #   bash run_v3.sh synthetic      # the container version of the study on synthetic surfaces (no NSE data needed)
 set -euo pipefail
@@ -40,6 +41,11 @@ case "${1:-}" in
     m=${2:?model: dh or dhj}
     for st in reference design test report; do
       $PY exp_pinn_calib_v3.py "$st" --model "$m"
+    done ;;
+  multistart)
+    m=${2:?model: dh or dhj}
+    for st in design test report; do
+      $PY exp_multistart_v3.py "$st" --model "$m"
     done ;;
   forecast)
     m=${2:-dhj}; days=${3:-sample}               # 'sample' = the 118 paired test days; 'all' = every consecutive test pair (about a day of compute per method)

@@ -24,6 +24,11 @@ Run once on the Mac. The frozen choice (`frozen_config_dh.json`) is the 3-seed 4
 - Design: the chosen setting won by one design day (mean 0.00009 against about 0.0013 for the others, which each missed the same day by 6.8%).
 
 
+## Study 2: plain exact multi-start (`PROTOCOL_MULTISTART.md`, written before any run)
+
+Code: `exp_multistart_v3.py`; on the Mac `PINNCAL3_WORKERS=6 bash run_v3.sh multistart dh`. **Not yet run on real data.**
+Synthetic check only (`results/pinn_calib_v3_synthetic/ms_*_dh.csv`, 12 design and 12 test days): every k from 4 to 64 reached the best fit on every design day, so the rule froze k = 4. On the test days it reached the best fit on all 12, in 5.8 s a day against 18.6 s for the accelerated fit (times measured with 4 days running at once).
+
 ## What changed relative to results/pinn_calib (v1) and the hybrid re-runs
 
 | | v1 (results/pinn_calib) | v3 (this folder) |

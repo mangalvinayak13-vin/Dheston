@@ -34,7 +34,6 @@ from .contract import (
     CANONICAL_SLOT_KEYS,
     CENTRAL_FIVE_LOG_MONEYNESS,
     RepresentationContractError,
-    SlotKey,
 )
 from .surface import R2Surface, SOURCE_REAL_NSE_DEVELOPMENT
 
@@ -163,14 +162,8 @@ def build_real_surface(date_id: str, *, audit_report: dict[str, Any] | None = No
     )
 
 
-def canonical_key_for_slots() -> tuple[SlotKey, ...]:
-    """Expose the canonical keys for callers verifying real/synthetic parity."""
-    return CANONICAL_SLOT_KEYS
-
-
 __all__ = [
     "CENTRAL_FIVE_LOG_MONEYNESS",
     "RealSurfaceNotConstructibleError",
     "build_real_surface",
-    "canonical_key_for_slots",
 ]

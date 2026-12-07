@@ -86,7 +86,7 @@ def run_raw(task):
     env = dict(os.environ, FS_PARTIAL="1")
     log = F.ROOT / "logs" / f"fs_report_{task}{'_smoke' if F.SMOKE else ''}.log"
     with open(log, "w") as f:
-        p = subprocess.run([sys.executable, "-I" if False else "-u"] + SCRIPT[task], cwd=F.ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
+        p = subprocess.run([sys.executable, "-u"] + SCRIPT[task], cwd=F.ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
     return p.returncode, log
 
 
@@ -110,8 +110,6 @@ def rep_daily_fits(S, order):
     old = pickle.load(open(OLD / "_cache" / "daily_fits_v1.pkl", "rb"))
     rows = []
     for m in C.MODELS:
-        for tag, src, ids in (("full", new, pre), ("d118", old, sorted({i for (mm, i) in old}))):
-            pass
         r = {"model": m}
         for tag, src, ids in (("full", new, pre), ("d118", old, sorted({i for (mm, i) in old}))):
             ok = [src[(m, i)] for i in ids if (m, i) in src and "error" not in src[(m, i)]]

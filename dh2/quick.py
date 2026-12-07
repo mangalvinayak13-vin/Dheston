@@ -187,11 +187,6 @@ def q_forecast(cfg, root=ROOT, workers=2):
     return {"days": len(common)}
 
 
-def _exact_chain(model, x, s):
-    from . import models as M
-    return M.price(model, x, s)
-
-
 def _pick_days(cfg, S, W, n):
     byday = {s.day: i for i, s in enumerate(S)}
     days = sorted(r["day"] for r in W["dh"] if byday.get(r["day"]) is not None)

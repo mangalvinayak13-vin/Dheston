@@ -81,11 +81,8 @@ A_SHORT = "For fitting today's prices, yes."
 A_LONG = ("Real option prices bend: protection against a fall usually costs more than a bet on a rise. "
           f"Double Heston bends the same way, and on all 2,400 real NSE option surfaces we tested, its best fit "
           f"beat one fixed volatility.")
-TWIST = "Ask it which of its ten settings produced the bend, though, and the prices can't tell you."
 SLOW = ("Slow factor", "κ 0.5", f"Half of any shock fades in {HL['slow_years']:.1f} years")
 FAST = ("Fast factor", "κ 5.0", f"Half of any shock fades in about {HL['fast_days'] / 7:.0f} weeks")
-TWO_CLOCKS = ("Each factor is a volatility that gets knocked around and drifts back to normal. One drifts back "
-              "slowly, one quickly, which lets the model shape short- and long-dated options differently.")
 FINDING_LINE = (f"On {SHARE * 100:.0f}% of 2,400 real NSE option surfaces, several different settings priced the "
                 f"options equally well.")
 FINDING_SUB = (f"They sat {RATIO:.1f} times further apart than two settings picked at random from the model's "
@@ -95,46 +92,21 @@ CTA = {"model": "Price an option", "finding": "See the results", "market": "Open
 
 # ------------------------------------------------------------------ market ---------------
 MARKET_TITLE = "Market"
-MARKET_SUB = (f"Daily history starts {FIRST_DAY}: NSE's official closes to {LAST_DAY}, then Upstox daily candles "
-              "up to today. The prices, today's candle and the day's figures are live from Upstox while the "
-              "market's open.")
 STATUS = f"Prices as of the NSE close, {LAST_DAY}, 15:30 IST"
 LIVE_LOADING = "Checking for live prices…"
 LIVE_OPEN = "Live, updated {time} IST"
-LIVE_CLOSED = "Market closed — last traded price shown"
-LIVE_FALLBACK = "Live prices unavailable right now — the numbers above are NSE's last close."
-UNIVERSE = "NIFTY 50, NIFTY BANK and the 40 most traded F&O stocks: every stock we show an implied volatility for."
 
 # ------------------------------------------------------------------ model ----------------
 CONTRACT = f"NIFTY {inr(K['strike'], 0)} call"
 CONTRACT_SUB = f"Expires {EXPIRY}, {K['dte']} days"
-MODEL_EXPLAIN = (f"The starting settings assume 20% volatility. On {LAST_DAY} the market was pricing about "
-                 f"{K['market_iv']:.1f}%, so the model charges more. Lower today's level (v₀) and the gap closes. "
-                 "There's no fit button: the Results page explains why a computer can't pick all ten settings for you.")
 GAP = K["dh"] - K["market"]
 MC_LINE = f"Monte Carlo check, 20,000 paths: ₹{inr(K['mc'])} ± {K['mc_se']:.2f}"
-MODEL_SOURCE = (f"Option prices: NSE closing prices, {LAST_DAY}. Forward from NIFTY October futures "
-                f"({inr(K['forward'])}). Rate: RBI 91-day T-bill, 15 Jul observation carried forward, as in the research.")
-SLIDERS = [  # (factor, symbol, name, value, lo, hi)
-    ("slow", "v₀", "Today's variance", 0.02, 0.0005, 1.0), ("slow", "κ", "Speed back to normal", 0.5, 0.1, 10.0),
-    ("slow", "θ", "Long-run variance", 0.02, 0.0005, 1.0), ("slow", "ξ", "Volatility of volatility", 0.3, 0.05, 2.0),
-    ("slow", "ρ", "Price–volatility link", -0.7, -0.99, 0.99),
-    ("fast", "v₀", "Today's variance", 0.02, 0.0005, 1.0), ("fast", "κ", "Speed back to normal", 5.0, 0.1, 10.0),
-    ("fast", "θ", "Long-run variance", 0.02, 0.0005, 1.0), ("fast", "ξ", "Volatility of volatility", 0.5, 0.05, 2.0),
-    ("fast", "ρ", "Price–volatility link", -0.7, -0.99, 0.99),
-]
-FELLER = {"slow": "Feller condition fails: 2κθ = 0.02 is below ξ² = 0.09", "fast": "Feller condition fails: 2κθ = 0.20 is below ξ² = 0.25"}
-FELLER_NOTE = ("Both factors can touch zero at these settings. The simulator uses full truncation, so prices stay valid.")
 GREEKS = [("Delta", f"{K['delta']:.3f}", "per ₹1 move in NIFTY"), ("Gamma", f"{K['gamma']:.5f}", "change in delta per ₹1"),
           ("Vega", f"{K['vega']:.1f}", "₹ per volatility point"), ("Theta", f"{K['theta']:.2f}", "₹ per calendar day"),
           ("Rho", f"{K['rho']:.1f}", "₹ per rate point")]
 CHAIN = [r for r in D["chain"] if abs(r["strike"] - K["strike"]) <= 250]
 
 # ------------------------------------------------------------------ maths ----------------
-MATHS_INTRO = ("An option's price depends on how jumpy the stock will be before it expires. Black–Scholes assumes one "
-               "fixed jumpiness. Double Heston (Christoffersen, Heston and Jacobs, 2009) lets it move, and splits it "
-               "into two parts that move on their own: a fast one for sudden scares and a slow one for long moods. "
-               "Below is the whole model, one formula at a time.")
 EQ_PRICE = "dS = (r − q) S dt + √v₁ S dW₁ + √v₂ S dW₂"
 EQ_VAR = "dvᵢ = κᵢ (θᵢ − vᵢ) dt + ξᵢ √vᵢ dZᵢ,   corr(dWᵢ, dZᵢ) = ρᵢ,   i = 1, 2"
 EQ_FELLER = "2κᵢθᵢ > ξᵢ²"
@@ -152,31 +124,6 @@ LINEAGE = [("1973", "Black–Scholes", "one fixed volatility, 1 setting"), ("199
 
 # ------------------------------------------------------------------ finding --------------
 FIND_HEAD = "It beat flat volatility on every surface we tested. Knowing why takes more than a perfect fit."
-PROOF1_HEAD = "Simulated surfaces, where the right answer is known"
-PROOF1 = (f"We generated {CB['surfaces_calibrated']} option surfaces from known settings and asked a classical optimizer "
-          f"to find them again, from {CB['starts_per_surface']} starting points each. It matched the prices almost exactly: "
-          f"a median price error of 9.16 × 10⁻⁸. The settings it found scored {CB['mean_median_skill']:.2f} on recovery, "
-          "where 1.00 is what you'd get by always guessing the typical value, and lower is better.")
-PROOF1_NUMS = [("9.16 × 10⁻⁸", "median price error"), (f"{CB['mean_median_skill']:.2f}", "recovery skill (1.00 = guessing)"),
-               (f"{CB['price_equivalent_subset']['mean_median_skill']:.2f}", f"on the {CB['price_equivalent_subset']['n']} closest price fits")]
-PROOF1_NET = (f"Our neural network (a standard ANN, which learns only from examples) reads the settings from prices and scores {NET['mean_skill']:.2f} on the RMSE-based "
-              f"version of the same score, where the optimizer scores {CB['mean_skill']:.2f}. It does better by leaning "
-              f"toward typical values; the one setting it reads well is today's level (v₀, {NET['param_skill']['v0_s']:.2f}).")
-PROOF2_HEAD = "Real NSE surfaces, where no answer is assumed"
-PROOF2 = (f"On 2,400 real surfaces (40 of NSE's most traded stocks over 60 days) we started the fit from 16 places each "
-          f"time. On {SHARE * 100:.0f}% of them, more than one set of settings priced the options equally well, within 10% "
-          f"of the best fit's price error. Those equally good fits sat a median {AMB['median_dispersion']:.2f} apart, "
-          f"against {RAND:.2f} for two settings picked at random from the training data: {RATIO:.1f} times as far.")
-PROOF2_NUMS = [(f"{SHARE * 100:.0f}%", "of 2,400 surfaces had several equally good fits"),
-               (f"{RATIO:.1f}×", "further apart than two random parameter sets"),
-               (f"{FLAT_BETTER * 100:.0f}%", "less price error than one flat volatility, median")]
-PER_PARAM = ("Split by setting, the pattern is physical. Today's level (v₀) is pinned down: equally good fits agree on "
-             "it more closely than random sets would. The speeds back to normal (κ) are not pinned down at all; the best "
-             f"fit's speed sat at the edge of the allowed range on {NB['kappa_s'] * 100:.0f}% (slow) and "
-             f"{NB['kappa_f'] * 100:.0f}% (fast) of surfaces.")
-HELDOUT = (f"On 8 later dates it never saw, our ANN repriced options with a median error of "
-           f"{G8['median_network_relative'] * 100:.1f}%, against {G8['median_best_fit_relative'] * 100:.1f}% for the best "
-           f"possible fit: a gap of {G8['median_gap_pp']:.1f} points.")
 
 # the option backtest (outputs/option_backtest/option_backtest_pairs.csv): ANN-read settings vs Black-Scholes
 import pandas as _pd  # noqa: E402
@@ -185,12 +132,6 @@ BT_PAIRS = len(_BT)
 BT_SAME_DAY = float((_BT.err_fresh_dh < _BT.err_bs_same_day).mean())
 BT_SAME_DAY_N = int((_BT.err_fresh_dh < _BT.err_bs_same_day).sum())
 BT_NEXT_DAY = float((_BT.err_stale_dh < _BT.err_stale_bs).mean())
-BACKTEST = (f"A same-day Black–Scholes fit is a hard bar to clear: it gets refit fresh to that day's own prices, while "
-            f"Double Heston here is using settings our ANN read earlier. Even so, with the settings our ANN reads from "
-            f"each day's own quotes, Double Heston priced that day's options better than that fresh same-day "
-            f"Black–Scholes fit on {BT_SAME_DAY * 100:.1f}% of {BT_PAIRS:,} stock-days ({BT_SAME_DAY_N:,} of them). The fairer, "
-            f"same-conditions comparison carries both forward one day unrefit: there, Double Heston's carried-forward "
-            f"settings beat Black–Scholes's on {BT_NEXT_DAY * 100:.1f}%.")
 BEAT_BS_NUM = f"{BT_SAME_DAY * 100:.1f}%"
 
 # the physics-informed networks (PINNs): experiments/nifty_multifactor_v4 and outputs/unified_v6
@@ -198,19 +139,6 @@ _RM = json.loads((Path(__file__).resolve().parents[2] / "outputs" / "unified_v6"
 PINN_NIFTY = {k: _RM["median_iv_rmse"][k] * 100 for k in ("ft_3", "dh_cold", "sh", "bs")}
 PINN_NIFTY_BEST = _RM["dates_best"]["ft_3"]
 PINN_NIFTY_SECONDS = (_RM["median_seconds"]["ft_3"], _RM["median_seconds"]["dh_cold"])
-NN_HEAD = "Two kinds of network: an ANN and a PINN"
-ANN_TEXT = ("Our ANN (a standard artificial neural network) learns to read the ten settings from prices purely from "
-            "examples. It produced the settings behind the 210-stock studies on this site.")
-PINN_TEXT = ("Our PINNs (physics-informed neural networks) are also trained on the model's own pricing equation, so their "
-             "answers must obey the physics, not just match examples. The Double Heston PINN learned from exact prices plus "
-             "the pricing equation at 18,000 points, and reproduces the exact pricer to 1.1 × 10⁻⁵ (about 0.1 volatility "
-             "points) on 8,192 points it never saw. On 40 controlled test surfaces it beat a refitted one-factor Heston, which "
-             "beat Black–Scholes, every time.")
-PINN_MARKET = (f"On real NIFTY options (10 high-volatility days in April 2026, 1,750 held-out quotes) our physics-informed "
-               f"calibrator priced with a median error of {PINN_NIFTY['ft_3']:.2f} volatility points, against "
-               f"{PINN_NIFTY['bs']:.2f} for Black–Scholes and {PINN_NIFTY['dh_cold']:.2f} for a classical Double Heston fit, in "
-               f"{PINN_NIFTY_SECONDS[0]:.1f} s instead of {PINN_NIFTY_SECONDS[1]:.0f} s. It was the best model on "
-               f"{PINN_NIFTY_BEST} of the 10 days.")
 REL_STOCK = D["per_stock"]["RELIANCE"]
 
 
@@ -225,35 +153,14 @@ def rel_line():
 
 
 # ------------------------------------------------------------------ about ----------------
-ABOUT_HEAD = "A B.Tech physics project about one question and an honest answer."
-VIDEO_CAPTION = "A narrated overview of the model and the finding, made from the project report. [Video to be added]"
 # The explainer video: put the file in website/assets/video/ and set its path here, e.g. "assets/video/explainer.mp4",
 # then run python3 website/tools/export.py. Empty means not added yet (the slot says so; nothing is fetched).
 VIDEO_SRC = ""
-METHOD = [
-    "Prices come from the characteristic-function formula and are checked against Monte Carlo simulation.",
-    "Research data: official NSE end-of-day files. Every dataset, its size and what it was used for is listed on the Results page.",
-    "Every real-market result was re-run after three pipeline bugs were found and fixed, and checked against a flat "
-    "volatility, which a true best fit can never lose to.",
-]
-LIMITS = [
-    "No jumps: the largest one-day moves are still underestimated.",
-    "Dividends are supported but set to zero; one interest rate for every maturity.",
-    "Prices are frictionless. Real trading crosses a bid–ask spread.",
-    "End-of-day research data has closing prices only, no bid–ask quotes.",
-    "A typical surface has 17 of the 20 target option slots quoted (between 10 and 20 on 80% of surfaces).",
-]
-ALSO = ("Whether EWMA or GARCH forecasts of next month's volatility beat simply assuming it looks like "
-        "last month, tested walk-forward over 60 stocks and ten years.")
 
 # ------------------------------------------------------------------ team -----------------
 TEAM_HEAD = "The team"
 TEAM_INTRO = "Built for [Event] at [College]. Replace each placeholder with the real name and what that person built."
-TEAM = [("[Name]", "[Role: e.g. model and pricer]"), ("[Name]", "[Role: e.g. data pipeline]"),
-        ("[Name]", "[Role: e.g. website and design]"), ("[Name]", "[Role: e.g. research and report]")]
 SUPERVISOR = ("[Supervisor name]", "[Department], [College]")
-THANKS = ["NSE, for the public end-of-day files the research uses.", "Upstox, whose market-data API we plan to use for live prices.",
-          "The authors of NumPy, SciPy and pandas."]
 
 # ------------------------------------------------------------------ references -----------
 REFS = [
@@ -293,21 +200,10 @@ REFS = [
 
 # ------------------------------------------------------------------ website only ---------
 SITE_NAME = "Double Heston"
-PAGES = [  # (id, file, label, short description)
-    ("home", "index.html", "Home", "the question and the answer"),
-    ("market", "market.html", "Market", "real NSE prices"),
-    ("model", "model.html", "The model", "price an option"),
-    ("maths", "how-it-works.html", "How it works", "the equations"),
-    ("results", "results.html", "Results", "what we found, every number"),
-    ("about", "about.html", "About", "video, method, limits"),
-    ("team", "team.html", "Team", "who built it"),
-    ("references", "references.html", "References", "papers and data"),
-]
 # pages that exist but stay out of the navs, dock and page links, with the page they sit under:
 # Market is reached from the button at the top right of Price an option (and the ticker)
 NAV_PARENT = {"market": "model"}
 MARKET_BUTTON = "Market prices"
-REL_LINE = rel_line()
 SLOW_HL = f"{HL['slow_years']:.1f} years"
 FAST_HL = f"{HL['fast_days']:.0f} days"
 TICKER_MODEL = [  # values the model itself produced, shown in the ticker next to NSE closes
@@ -336,44 +232,12 @@ def half_life(kappa):
 
 
 PAIR_GAP_1Y = _term("a", 365) - _term("b", 365)
-PAIR_HEAD = "Same surface, different magnets."
-PAIR_LEDE = (f"Here is Bharti Airtel's option surface at the close on 21 Aug 2026, fitted twice. Both fits miss the "
-             f"market by ₹{PAIR_ERR[0]:.2f} an option on average. One says a volatility shock takes "
-             f"{half_life(PA['kappa_s'])} to fade by half; the other says {half_life(PB['kappa_f'])} to "
-             f"{half_life(PB['kappa_s'])}.")
 PAIR_MAGNETS_HEAD = "Underneath, the ten settings look nothing alike."
-PAIR_MAGNETS = ("Ferrofluid takes its shape from magnets you can't see, and different magnets can raise the same "
-                "surface. Option prices are the surface; the model's ten settings are the magnets.")
-PAIR_PART_HEAD = f"Where the market trades, they agree. A year out, they're {PAIR_GAP_1Y:.1f} points apart."
-PAIR_PART = (f"That day Bharti Airtel had options expiring in 4 and 39 days, and both fits price them alike. Ask them "
-             f"about a one-year option, which isn't traded, and fit A says {_term('a', 365):.1f}% volatility while "
-             f"fit B says {_term('b', 365):.1f}%. The prices give no reason to prefer either.")
-PAIR_TYPICAL = (f"This surface had {PAIR['equivalents']} equally good fits out of 16 starts, and their spread, "
-                f"{PAIR['median_dispersion']:.2f}, is the median of all 2,400 surfaces. It's the typical case, not the worst.")
-PAIR_NOTE = ("Spike height is each setting's size on its own scale. * pressed against the fit's upper search limit "
-             "for that setting.")
-PAIR_SIX = (f"Bharti Airtel, 21 Aug 2026: 16 starts, {PAIR['equivalents']} fits within 10% of the best price error. "
-            "Each spike is one fit. Where they bunch, the prices pin the setting down; where they scatter, they don't.")
 
 # the story the motion tells
-BEND_HEAD = "One fixed volatility draws a flat line. Real prices bend."
-BEND = ("Black–Scholes prices every strike at the same volatility, so its smile is flat. Double Heston's two moving "
-        "volatilities, tied to the price by a negative ρ, make protection against falls dearer: the line bends.")
 _SURF = D["surface"]
 _S1M = _SURF["iv"][_SURF["days"].index(30)]
 _S1Y = _SURF["iv"][_SURF["days"].index(365)]
-SURFACE_NOTE = (f"Implied volatility at the starting settings, for every strike and expiry. Low strikes, the protection "
-                f"against falls, carry the most. The tilt is steepest at short expiries: {_S1M[0]:.1f}% down to {_S1M[-1]:.1f}% "
-                f"across strikes at one month, {_S1Y[0]:.1f}% to {_S1Y[-1]:.1f}% at one year. ≈ 0 marks options worth almost "
-                "nothing, where no volatility can be read.")
-SKEW_NOTE = ("The gap between protection against falls and bets on rises, in volatility points, shrinks as expiry gets "
-             "further away.")
-FAN_NOTE = (f"Sixty of 400 simulated one-year paths, all starting at 100, with the middle 50% and 90% of the 400 shaded. "
-            f"The same simulator checks the pricer: 20,000 paths price the NIFTY {inr(K['strike'], 0)} call at ₹{inr(K['mc'])} "
-            f"± {K['mc_se']:.2f}, against ₹{inr(K['dh'])} from the formula.")
-FACTORS_HEAD = "Two volatilities, one fast and one slow."
-FACTORS = (f"Each factor gets knocked about and drifts back to its long-run level. The fast one (κ 5.0) loses half "
-           f"of any shock in {FAST_HL}; the slow one (κ 0.5) takes {SLOW_HL}. Same kind of process, different clocks.")
 
 
 # ------------------------------------------------------------------ home: from Einstein's random walk to Wall Street
@@ -514,20 +378,6 @@ MODELS = [  # (key, year, who, name, settings, plain equation, in words, what it
 
 # ------------------------------------------------------------------ results (stats) page
 RESULTS_HEAD = "Every result, and the data behind it"
-RESULTS_LEDE = ("All the project's numbers in one place: what we measured, on which data, and whether it's good news. "
-                "Negative results are kept, because they are part of the answer.")
-DATA_SETS = [  # (name, size, what it is)
-    ("Market display", f"{N_DAYS} trading days", f"NSE closing prices, {FIRST_DAY} to {LAST_DAY}, for NIFTY 50, NIFTY BANK and the stocks on the Market page."),
-    ("NIFTY option chain", f"{len(D['chain'])} strikes", f"NIFTY options expiring {EXPIRY}, closing prices on {LAST_DAY}, with traded volume, open interest and trades above zero."),
-    ("Real option surfaces", "12,480 surfaces", "210 NSE stocks × 60 trading days (12,600 attempted, 120 rejected by the data checks). Each surface targets 20 quotes; a typical one has 17."),
-    ("Ambiguity study", "2,400 surfaces", "The 40 most traded of those stocks over the same 60 days, each surface fitted from 16 starting points."),
-    ("Simulated surfaces", f"{CB['surfaces_calibrated']} surfaces", "Made by our own pricer from known settings, so the right answer is known."),
-    ("ANN test set", f"{NET['test_samples']:,} surfaces", "Simulated surfaces the ANN never saw while learning."),
-    ("Held-out dates", "8 dates", "Later trading dates the ANN never saw, used to test it on real quotes."),
-    ("Backtest", f"{BT_PAIRS:,} stock-days", "Every stock and pair of consecutive trading days: settings from one day used to price the next."),
-    ("PINN training", "100,000 + 18,000", "Exact Double Heston prices to learn from, plus points where the pricing equation itself is enforced."),
-    ("NIFTY, high volatility", "10 days, 1,750 quotes", "The 10 NIFTY dates of 2026 with the highest recent realised volatility, chosen by a rule fixed before any fit."),
-]
 RESULTS = [  # (result, value, what it measures, verdict: good | mixed | bad)
     ("Double Heston against one flat volatility", f"{FLAT_BETTER * 100:.0f}% less error", "Median price error of the best fit on 2,400 real surfaces; it was ahead on every one.", "good"),
     ("Fitting simulated prices", "9.16 × 10⁻⁸", "Median price error of a classical optimizer on 60 simulated surfaces.", "good"),
@@ -544,16 +394,6 @@ RESULTS = [  # (result, value, what it measures, verdict: good | mixed | bad)
     ("PINN, controlled test", "40 of 40", "Surfaces where the PINN beat a refitted one-factor Heston, which beat Black–Scholes.", "good"),
     ("PINN calibrator on NIFTY", f"{PINN_NIFTY['ft_3']:.2f} pts", f"Median error in volatility points on 1,750 held-out quotes, against {PINN_NIFTY['bs']:.2f} for Black–Scholes; best on {PINN_NIFTY_BEST} of 10 days.", "good"),
     ("PINN against ANN (demonstration)", f"{PA_TEST['pinn_rel_rmse'] * 100:.1f}% vs {PA_TEST['ann_rel_rmse'] * 100:.1f}%", "Price error of two identical networks trained on the same data, with and without the pricing equation.", "good"),
-]
-TERMS = [  # (term, plain meaning)
-    ("Option surface", "All of one stock's option prices on one day, across strikes and expiries."),
-    ("Setting (parameter)", "One of Double Heston's ten numbers: for each factor, today's level, long-run level, speed back to normal, volatility of volatility and link to price moves."),
-    ("Equally good fit", "A set of settings whose price error is within 10% of the best one found for that surface."),
-    ("Distance between fits", "How far apart two sets of settings are, measured in spreads of the settings seen in the training data, so every setting counts equally."),
-    ("Recovery skill", "Error in the settings divided by the error from always guessing the typical value. 1.00 is no better than guessing; lower is better."),
-    ("Volatility point", "One percentage point of implied volatility, for example 15% against 16%."),
-    ("Stock-day", "One stock on one trading day."),
-    ("Held out", "Data the model never saw while it was being built, kept back to test it fairly."),
 ]
 
 # ------------------------------------------------------------------ titles and how-to-read lines for every chart
@@ -597,16 +437,6 @@ CHART_NOTES = {
 
 
 # ------------------------------------------------------------------ consolidation: one Results page, a short summary on Home
-RESULTS_PAGE_HEAD = FIND_HEAD
-RESULTS_PAGE_LEDE = ("Everything the project found, in one place: the win in numbers, the evidence behind it, what our "
-                     "two kinds of network achieved, then every result in a table with the data it came from — including "
-                     "the results that didn't work, because that's how you know the ones that did are real.")
-KEY_NUMS = [  # the answer in numbers: the win first, then the finding that explains why it's worth trusting
-    (f"{DH_BEAT_ALL * 100:.0f}%", f"of 2,400 real surfaces: Double Heston beat one flat volatility ({FLAT_BETTER * 100:.0f}% less error, median)"),
-    (f"{PINN_NIFTY['ft_3']:.2f} vs {PINN_NIFTY['bs']:.2f}", "PINN against Black–Scholes on real NIFTY options, volatility points"),
-    (f"{SHARE * 100:.0f}%", "of those surfaces had several equally good fits — a finding, not a flaw: it's why every result here was checked this hard"),
-    (f"{RATIO:.1f}×", "further apart than two random sets of settings, when that happens"),
-]
 KEY_HEAD = "What we found, in four numbers"
 KEY_LEDE = ("Double Heston fits real option prices better than one flat volatility, every time we checked — but the "
             "prices alone can't tell you which of its ten settings did it. The Results page has the evidence behind "
@@ -615,7 +445,6 @@ KEY_LEDE = ("Double Heston fits real option prices better than one flat volatili
 
 # ------------------------------------------------------------------ How it works: the model, one formula at a time
 FORMULAS_HEAD = "The model, one formula at a time"
-FORMULAS_LEDE = "Each card gives the formula, what its symbols mean and what it does. Open “Explain simply” for an everyday picture of it."
 FORMULAS = [  # (key, title, plain formula for screen readers, what it does, [(symbol, meaning)])
     ("price", "The price moves with two variances", EQ_PRICE,
      "Over a tiny moment of time, the share price drifts at the interest rate minus the dividend yield, and gets two "
@@ -654,7 +483,6 @@ FORMULAS = [  # (key, title, plain formula for screen readers, what it does, [(s
      [("κᵢ, θᵢ, ξᵢ", "the speed, long-run level and shake of factor i")]),
 ]
 # each symbol's meaning starts with a capital, like any label
-FORMULAS = [(k, t, plain, what, [(sym, m[:1].upper() + m[1:]) for sym, m in syms]) for k, t, plain, what, syms in FORMULAS]
 FORMULAS_MORE_HEAD = "The rest of the maths"
 FORMULAS_MORE_LEDE = ("The cards above name the pieces. These write them out in full: the fingerprint itself, how a price is "
                       "assembled from it, the Black–Scholes benchmark, implied volatility and the Greeks, how the ten settings are "
@@ -718,21 +546,6 @@ FORMULAS_MORE = [
 ]
 FORMULAS_MORE = [(k, t, plain, what, [(sym, m[:1].upper() + m[1:]) for sym, m in syms]) for k, t, plain, what, syms in FORMULAS_MORE]
 SETTINGS_HEAD = "The ten settings"
-SETTINGS_LEDE = ("Each factor has the same five settings, so the model has ten. Here is what each one controls and what "
-                 "raising it does. The starting values are the ones Price an option opens with.")
-SETTINGS = [  # (symbol, name, what it controls, what raising it does, slow start, fast start)
-    ("v₀", "Today's variance", "How jumpy the stock is right now. Variance is volatility squared: 0.02 is about 14% a year.",
-     "Options cost more now, short-dated ones most.", "0.02", "0.02", "0.0005 to 1"),
-    ("θ", "Long-run variance", "The level the jumpiness settles back to over time.",
-     "Long-dated options cost more.", "0.02", "0.02", "0.0005 to 1"),
-    ("κ", "Speed back to normal", f"How fast jumpiness returns to its long-run level after a shock. Half of a shock is gone "
-     f"after ln 2 ÷ κ years: {SLOW_HL} for the slow factor, {FAST_HL} for the fast one.",
-     "Shocks fade faster, so the factor matters less for long-dated options.", "0.5", "5.0", "0.1 to 10"),
-    ("ξ", "Volatility of volatility", "How much the jumpiness itself jumps around.",
-     "The smile curves more: options far from today's price cost more.", "0.3", "0.5", "0.05 to 2"),
-    ("ρ", "Price–volatility link", "Whether jumpiness rises when the price falls (negative) or when it rises (positive), from −1 to 1.",
-     "Toward −1: protection against falls gets dearer than bets on rises, so the smile tilts more.", "−0.7", "−0.7", "−0.99 to 0.99"),
-]
 
 # ------------------------------------------------------------------ "Explain simply": (everyday picture, what it means here)
 EXPLAIN = {
@@ -871,7 +684,6 @@ RESULT_INFO = {
         "The one that obeyed the pricing equation was about seven times more accurate and priced nothing impossible."),
 }
 assert set(RESULT_INFO) == {r[0] for r in RESULTS}, "every result needs a direction and an explanation"
-RESULTS_DIRECTION = "▲ means a higher number is better news, ▼ a lower one. Open “Explain simply” on any row for an everyday picture."
 KEY_BETTER = ["higher", "lower", "", ""]  # beat-rate, PINN vs BS, 99% (a finding, not a score), 3.9× (ditto)
 
 
@@ -932,8 +744,6 @@ FELLER_OK = "Can't touch zero: 2κθ = {lhs} is above ξ² = {rhs}"  # after a r
 FELLER_FAIL = "Can touch zero: 2κθ = {lhs} is below ξ² = {rhs}"
 FELLER_NOTE = ("At these settings, either part's jumpiness can touch zero. That's allowed: the simulator simply stops it "
                "at zero, so prices stay valid.")
-CHAIN_NOTE = ("Each row is one strike price. The call and put columns are NSE closing prices. IV is the jumpiness those "
-              "prices imply. The model columns are Double Heston at your settings. Click a row to price that strike.")
 
 # ------------------------------------------------------------------ how it works
 MATHS_INTRO = ("An option's price depends on how jumpy the share will be before the option expires. Black–Scholes assumes "

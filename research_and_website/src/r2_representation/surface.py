@@ -246,9 +246,6 @@ class R2Surface:
         """Prices x spot, with masked slots remaining exactly 0.0."""
         return np.where(self.mask_array(), self.prices_array() * self.spot, 0.0)
 
-    def valid_slot_keys(self) -> tuple[SlotKey, ...]:
-        return tuple(key for key, valid in zip(self.slot_keys, self.mask, strict=True) if valid)
-
     def masked_slot_keys(self) -> tuple[SlotKey, ...]:
         return tuple(key for key, valid in zip(self.slot_keys, self.mask, strict=True) if not valid)
 

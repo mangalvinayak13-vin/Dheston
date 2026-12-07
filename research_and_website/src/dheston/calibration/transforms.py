@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Iterable
-
 import numpy as np
 import torch
 
@@ -35,15 +33,6 @@ PARAMETER_BOUNDS = {
 
 def parameter_bounds_array() -> np.ndarray:
     return np.asarray([PARAMETER_BOUNDS[name] for name in PARAMETER_NAMES], dtype=np.float64)
-
-
-def dict_to_array(parameters: dict[str, float]) -> np.ndarray:
-    return np.asarray([parameters[name] for name in PARAMETER_NAMES], dtype=np.float64)
-
-
-def array_to_dict(parameters: Iterable[float]) -> dict[str, float]:
-    values = list(parameters)
-    return {name: float(value) for name, value in zip(PARAMETER_NAMES, values, strict=True)}
 
 
 def sample_parameter_vector(rng: np.random.Generator) -> np.ndarray:
@@ -92,4 +81,3 @@ def constrain_parameter_tensor(raw: torch.Tensor) -> torch.Tensor:
     sigma2 = to_interval(raw[..., 8], *bounds["sigma2"])
     rho2 = to_interval(raw[..., 9], *bounds["rho2"])
     return torch.stack([v01, kappa1, theta1, sigma1, rho1, v02, kappa2, theta2, sigma2, rho2], dim=-1)
-

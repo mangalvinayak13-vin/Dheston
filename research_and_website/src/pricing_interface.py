@@ -14,10 +14,6 @@ REAL_PRICING_ENGINE_AVAILABLE = True
 NOT_RESEARCH_DATA = "NOT_RESEARCH_DATA"
 
 
-class MissingPricingEngineError(RuntimeError):
-    """Retained for backward compatibility with pre-engine callers."""
-
-
 def price_double_heston_surface(
     spot: float,
     strikes: Sequence[float],

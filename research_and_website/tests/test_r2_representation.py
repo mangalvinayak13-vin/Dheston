@@ -88,10 +88,6 @@ def _synthetic_surface() -> R2Surface:
     )
 
 
-def _mask_everywhere(usable: list[bool]) -> list[bool]:
-    return usable
-
-
 # -- 1-5: slot identity and ordering ------------------------------------------
 
 

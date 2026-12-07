@@ -136,7 +136,6 @@ class PinnEngine:
 # Residuals, matching single_heston.residuals term for term
 # --------------------------------------------------------------------------
 
-V0_GRID = np.linspace(-7.0, 7.0, 15)
 TOLERANCES = dict(ftol=1e-12, xtol=1e-12, gtol=1e-12)
 
 

@@ -41,8 +41,3 @@ def seq_cmap() -> LinearSegmentedColormap:
 def cell_text_color(frac: float) -> str:
     """Ink on light cells, white on dark ones (frac = position on the ramp, 0 light .. 1 dark)."""
     return "white" if frac > 0.55 else INK
-
-
-def end_label(ax, x, y, text: str, color_idx: int, dx_frac: float = 0.01) -> None:
-    """A direct label at the right end of a line, in secondary ink, with a short colour bar beside it carrying the identity."""
-    ax.annotate(text, xy=(x, y), xytext=(6, 0), textcoords="offset points", va="center", fontsize=14, color=INK2)
